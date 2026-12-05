@@ -22,6 +22,9 @@ class AppColors {
   /// read as text on the navy background.
   static const danger = Color(0xFFE5826A);
 
+  /// Ember at 18% over [dusk], for small avatar circles.
+  static final tintEmber = tint(ember);
+
   /// A story's colour as a calm tint: the colour at 18% over [dusk]. Used for
   /// badges and cards so the three story colours don't shout.
   static Color tint(Color c) => Color.alphaBlend(c.withValues(alpha: 0.18), dusk);

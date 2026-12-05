@@ -89,13 +89,12 @@ class _GenerateScreenState extends State<GenerateScreen> {
                               padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
                               alignment: Alignment.center,
                               decoration: BoxDecoration(
-                                color: selected ? AppColors.bone : AppColors.duskSurface,
+                                color: selected ? AppColors.ember : AppColors.duskSurface,
                                 borderRadius: BorderRadius.circular(AppRadius.button),
-                                border: Border.all(color: selected ? AppColors.bone : AppColors.line),
                               ),
                               child: Text(
                                 l.label,
-                                style: AppFont.workSans(size: 14, color: selected ? AppColors.ember : AppColors.bone),
+                                style: AppFont.workSans(size: 14, color: selected ? AppColors.dusk : AppColors.bone),
                               ),
                             ),
                           ),
