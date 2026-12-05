@@ -33,7 +33,7 @@ One journey, start to finish: sign up, write a new story for a child, approve it
 - Submit buttons stay disabled until every field is filled
 
 **Stories**
-- Browse a built-in library on Home, grouped by category (Isomo, Igitangaza, Urukundo, Ubutwari)
+- Browse a built-in library on Home; search by title or author and filter by category (Isomo, Igitangaza, Urukundo, Ubutwari)
 - Shelf of popular stories and a "keep reading" list with progress
 - Story page with rating, length, language and who the story suits
 
@@ -43,10 +43,12 @@ One journey, start to finish: sign up, write a new story for a child, approve it
 - Saved stories are stored per account in Cloud Firestore and are still there after you close the app
 
 **Read and listen**
-- Read screen paginates the story text
-- Listen screen with a play/pause control, progress bar and 1x / 1.25x / 1.5x speed
+- Read screen paginates the story text, with three text sizes, four highlight colours and a copy-page button
+- Listen screen with play/pause, 10-second back and forward, a progress bar and 1x / 1.25x / 1.5x speed
 
 ## Screenshots
+
+Captured from the running app at phone size (390 × 844).
 
 | Cover | Log in | Home | Write |
 |:--:|:--:|:--:|:--:|
@@ -86,8 +88,6 @@ lib/
 
 - Story text is composed from a template using the child's name, favourite thing, mood and length. It is **not** yet written by an AI model; `generateStory()` in `lib/services/generate_story.dart` is the one function to replace.
 - The Listen screen simulates playback with a timer and does not yet read the story aloud.
-- The highlight toolbar on the Read screen is a visual placeholder.
-- Payment and privacy rows on Profile are placeholders.
 
 ## Run it yourself
 
