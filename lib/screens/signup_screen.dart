@@ -78,7 +78,7 @@ class _SignupScreenState extends State<SignupScreen> {
                 AppInput(placeholder: 'Ijambobanga', icon: Icons.lock_outline, controller: _password, obscureText: true, onChanged: (_) => setState(() {})),
                 const SizedBox(height: AppSpacing.lg),
                 if (_error != null) ...[
-                  Text(_error!, textAlign: TextAlign.center, style: AppFont.workSans(size: 13, color: AppColors.clay)),
+                  Text(_error!, textAlign: TextAlign.center, style: AppFont.workSans(size: 13, color: AppColors.danger)),
                   const SizedBox(height: AppSpacing.md),
                 ],
                 AppButton(

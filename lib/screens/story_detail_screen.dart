@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import '../models/story.dart';
 import '../theme.dart';
 import '../widgets/app_button.dart';
+import '../widgets/app_icon_button.dart';
+import '../widgets/story_badge.dart';
 import 'listen_screen.dart';
 import 'read_screen.dart';
 
@@ -15,8 +17,6 @@ class StoryDetailScreen extends StatefulWidget {
 }
 
 class _StoryDetailScreenState extends State<StoryDetailScreen> {
-  bool _bookmarked = false;
-
   @override
   Widget build(BuildContext context) {
     final story = widget.story;
@@ -27,22 +27,10 @@ class _StoryDetailScreenState extends State<StoryDetailScreen> {
         child: Column(
           children: [
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.md),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  GestureDetector(
-                    onTap: () => Navigator.of(context).pop(),
-                    child: const Icon(Icons.arrow_back, color: AppColors.bone),
-                  ),
-                  GestureDetector(
-                    onTap: () => setState(() => _bookmarked = !_bookmarked),
-                    child: Icon(
-                      _bookmarked ? Icons.bookmark : Icons.bookmark_border,
-                      color: _bookmarked ? AppColors.clay : AppColors.bone,
-                    ),
-                  ),
-                ],
+              padding: const EdgeInsets.fromLTRB(AppSpacing.sm, AppSpacing.xs, AppSpacing.lg, 0),
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: AppIconButton(icon: Icons.arrow_back, onTap: () => Navigator.of(context).pop()),
               ),
             ),
             Expanded(
@@ -55,16 +43,7 @@ class _StoryDetailScreenState extends State<StoryDetailScreen> {
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Container(
-                        width: 56,
-                        height: 56,
-                        alignment: Alignment.center,
-                        decoration: BoxDecoration(
-                          color: story.color,
-                          borderRadius: BorderRadius.circular(AppRadius.button),
-                        ),
-                        child: Icon(story.icon, size: 26, color: AppColors.bone),
-                      ),
+                      StoryBadge(color: story.color, icon: story.icon, size: 56),
                       const SizedBox(width: AppSpacing.md),
                       Expanded(
                         child: Column(
