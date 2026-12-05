@@ -2,8 +2,11 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import '../models/story.dart';
 import '../theme.dart';
+import '../widgets/app_icon_button.dart';
+import '../widgets/story_badge.dart';
 
 const _speeds = ['1x', '1.25x', '1.5x'];
+const _speedFactors = [1.0, 1.25, 1.5];
 const _barCount = 36;
 
 class ListenScreen extends StatefulWidget {
@@ -17,28 +20,35 @@ class ListenScreen extends StatefulWidget {
 
 class _ListenScreenState extends State<ListenScreen> {
   bool _isPlaying = false;
-  int _elapsedSeconds = 0;
+  double _elapsed = 0; // seconds played so far
   int _speedIndex = 0;
   Timer? _timer;
 
   int get _totalSeconds => widget.story.durationMin * 60;
 
   void _togglePlay() {
+    // Pressing play on a finished story starts it again.
+    if (!_isPlaying && _elapsed >= _totalSeconds) _elapsed = 0;
     setState(() => _isPlaying = !_isPlaying);
+    _timer?.cancel();
     if (_isPlaying) {
+      // One tick per second; faster speeds move the position further per tick.
       _timer = Timer.periodic(const Duration(seconds: 1), (_) {
         setState(() {
-          if (_elapsedSeconds < _totalSeconds) {
-            _elapsedSeconds++;
-          } else {
+          _elapsed += _speedFactors[_speedIndex];
+          if (_elapsed >= _totalSeconds) {
+            _elapsed = _totalSeconds.toDouble();
             _timer?.cancel();
             _isPlaying = false;
           }
         });
       });
-    } else {
-      _timer?.cancel();
     }
+  }
+
+  /// Jump forward or back, staying between the start and the end.
+  void _seek(int seconds) {
+    setState(() => _elapsed = (_elapsed + seconds).clamp(0, _totalSeconds).toDouble());
   }
 
   @override
@@ -56,7 +66,7 @@ class _ListenScreenState extends State<ListenScreen> {
   @override
   Widget build(BuildContext context) {
     final story = widget.story;
-    final progress = _totalSeconds > 0 ? _elapsedSeconds / _totalSeconds : 0.0;
+    final progress = _totalSeconds > 0 ? _elapsed / _totalSeconds : 0.0;
     final activeBars = (progress * _barCount).round();
 
     return Scaffold(
@@ -65,16 +75,14 @@ class _ListenScreenState extends State<ListenScreen> {
         child: Column(
           children: [
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.sm),
+              padding: const EdgeInsets.fromLTRB(AppSpacing.sm, AppSpacing.xs, AppSpacing.lg, 0),
               child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  GestureDetector(
-                    onTap: () => Navigator.of(context).pop(),
-                    child: const Icon(Icons.arrow_back, color: AppColors.bone),
-                  ),
+                  AppIconButton(icon: Icons.arrow_back, onTap: () => Navigator.of(context).pop()),
+                  const Spacer(),
                   Text('Biravugwa', style: AppFont.workSans(size: 14, weight: FontWeight.w600, color: AppColors.bone)),
-                  const Icon(Icons.more_vert, size: 20, color: AppColors.bone),
+                  const Spacer(),
+                  const SizedBox(width: 44),
                 ],
               ),
             ),
@@ -84,13 +92,7 @@ class _ListenScreenState extends State<ListenScreen> {
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Container(
-                      width: 180,
-                      height: 180,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(color: story.color, borderRadius: BorderRadius.circular(AppRadius.card)),
-                      child: Icon(story.icon, size: 48, color: AppColors.bone),
-                    ),
+                    StoryBadge(color: story.color, icon: story.icon, size: 180, radius: AppRadius.card),
                     const SizedBox(height: AppSpacing.lg),
                     Text(story.title, textAlign: TextAlign.center, maxLines: 2, style: AppFont.fraunces(size: 22, weight: FontWeight.w600)),
                     const SizedBox(height: AppSpacing.xs),
@@ -108,7 +110,7 @@ class _ListenScreenState extends State<ListenScreen> {
                             height: height,
                             margin: const EdgeInsets.symmetric(horizontal: 1.5),
                             decoration: BoxDecoration(
-                              color: i < activeBars ? story.color : AppColors.duskSurface,
+                              color: i < activeBars ? AppColors.onTint(story.color) : AppColors.duskSurface,
                               borderRadius: BorderRadius.circular(2),
                             ),
                           );
@@ -119,7 +121,7 @@ class _ListenScreenState extends State<ListenScreen> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text(_formatTime(_elapsedSeconds), style: AppFont.workSans(size: 12, color: AppColors.boneMuted)),
+                        Text(_formatTime(_elapsed.floor()), style: AppFont.workSans(size: 12, color: AppColors.boneMuted)),
                         Text(_formatTime(_totalSeconds), style: AppFont.workSans(size: 12, color: AppColors.boneMuted)),
                       ],
                     ),
@@ -127,32 +129,35 @@ class _ListenScreenState extends State<ListenScreen> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        const Icon(Icons.shuffle, size: 18, color: AppColors.boneMuted),
-                        const SizedBox(width: AppSpacing.lg),
-                        const Icon(Icons.skip_previous, size: 22, color: AppColors.bone),
-                        const SizedBox(width: AppSpacing.lg),
+                        AppIconButton(icon: Icons.replay_10, onTap: () => _seek(-10)),
+                        const SizedBox(width: AppSpacing.md),
                         GestureDetector(
                           onTap: _togglePlay,
                           child: Container(
-                            width: 56,
-                            height: 56,
-                            decoration: const BoxDecoration(color: AppColors.bone, shape: BoxShape.circle),
+                            width: 64,
+                            height: 64,
+                            decoration: BoxDecoration(color: AppColors.ember, borderRadius: BorderRadius.circular(AppRadius.card)),
                             alignment: Alignment.center,
-                            child: Icon(_isPlaying ? Icons.pause : Icons.play_arrow, size: 22, color: AppColors.dusk),
+                            child: Icon(_isPlaying ? Icons.pause : Icons.play_arrow, size: 30, color: AppColors.dusk),
                           ),
                         ),
-                        const SizedBox(width: AppSpacing.lg),
-                        const Icon(Icons.skip_next, size: 22, color: AppColors.bone),
-                        const SizedBox(width: AppSpacing.lg),
+                        const SizedBox(width: AppSpacing.md),
+                        AppIconButton(icon: Icons.forward_10, onTap: () => _seek(10)),
+                        const SizedBox(width: AppSpacing.md),
                         GestureDetector(
-                          onTap: () => setState(() => _speedIndex = (_speedIndex + 1) % _speeds.length),
+                          behavior: HitTestBehavior.opaque,
+                          onTap: () {
+                            setState(() => _speedIndex = (_speedIndex + 1) % _speeds.length);
+                          },
                           child: Container(
-                            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xs),
+                            width: 52,
+                            height: 36,
+                            alignment: Alignment.center,
                             decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(AppRadius.pill),
-                              border: Border.all(color: AppColors.boneMuted),
+                              color: AppColors.duskSurface,
+                              borderRadius: BorderRadius.circular(AppRadius.button),
                             ),
-                            child: Text(_speeds[_speedIndex], style: AppFont.workSans(size: 12, color: AppColors.bone)),
+                            child: Text(_speeds[_speedIndex], style: AppFont.workSans(size: 13, weight: FontWeight.w600, color: AppColors.bone)),
                           ),
                         ),
                       ],
