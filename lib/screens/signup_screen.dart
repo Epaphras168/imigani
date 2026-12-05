@@ -1,4 +1,6 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import '../services/auth_errors.dart';
 import '../theme.dart';
 import '../widgets/app_button.dart';
 import '../widgets/app_input.dart';
@@ -20,7 +22,31 @@ class _SignupScreenState extends State<SignupScreen> {
   bool get _canSubmit =>
       _name.text.trim().isNotEmpty && _email.text.trim().isNotEmpty && _password.text.trim().isNotEmpty;
 
-  void _signup() {
+  bool _loading = false;
+  String? _error;
+
+  Future<void> _signup() async {
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
+    try {
+      final cred = await FirebaseAuth.instance.createUserWithEmailAndPassword(
+        email: _email.text.trim(),
+        password: _password.text,
+      );
+      // Firebase only stores email + password at creation, so the name is
+      // saved onto the account as its "display name" right afterwards.
+      await cred.user?.updateDisplayName(_name.text.trim());
+    } on FirebaseAuthException catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _loading = false;
+        _error = authErrorMessage(e);
+      });
+      return;
+    }
+    if (!mounted) return;
     Navigator.of(context).pushAndRemoveUntil(
       MaterialPageRoute(builder: (_) => const MainTabsScreen()),
       (route) => false,
@@ -51,7 +77,14 @@ class _SignupScreenState extends State<SignupScreen> {
                 const SizedBox(height: AppSpacing.md),
                 AppInput(placeholder: 'Ijambobanga', icon: Icons.lock_outline, controller: _password, obscureText: true, onChanged: (_) => setState(() {})),
                 const SizedBox(height: AppSpacing.lg),
-                AppButton(title: 'Fungura konti', onPressed: _canSubmit ? _signup : null),
+                if (_error != null) ...[
+                  Text(_error!, textAlign: TextAlign.center, style: AppFont.workSans(size: 13, color: AppColors.clay)),
+                  const SizedBox(height: AppSpacing.md),
+                ],
+                AppButton(
+                  title: _loading ? '...' : 'Fungura konti',
+                  onPressed: _canSubmit && !_loading ? _signup : null,
+                ),
                 const SizedBox(height: AppSpacing.lg),
                 GestureDetector(
                   onTap: () => Navigator.of(context).pushReplacement(
