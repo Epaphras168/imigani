@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "902308521446",
+    "project_id": "imigani-a4725",
+    "storage_bucket": "imigani-a4725.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:902308521446:android:61ffde916c4252d34c2227",
+        "android_client_info": {
+          "package_name": "com.imigani.imigani_flutter"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAC1igIq8TmRYT-5MaBSwYrsIN0gCrMuDw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
