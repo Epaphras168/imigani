@@ -56,7 +56,7 @@ class _SignupScreenState extends State<SignupScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.dusk,
+      backgroundColor: AppColors.background,
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
@@ -68,7 +68,7 @@ class _SignupScreenState extends State<SignupScreen> {
                 const SizedBox(height: AppSpacing.xs),
                 Text(
                   "Konti yawe, n'iy'umwana wawe",
-                  style: AppFont.literata(size: 15, style: FontStyle.italic, color: AppColors.boneMuted),
+                  style: AppFont.literata(size: 15, style: FontStyle.italic, color: AppColors.inkMuted),
                 ),
                 const SizedBox(height: AppSpacing.lg),
                 AppInput(placeholder: 'Amazina yawe', icon: Icons.person_outline, controller: _name, onChanged: (_) => setState(() {})),
@@ -92,7 +92,7 @@ class _SignupScreenState extends State<SignupScreen> {
                   ),
                   child: Text(
                     'Ufite konti? Injira',
-                    style: AppFont.workSans(size: 14, color: AppColors.boneMuted).copyWith(decoration: TextDecoration.underline),
+                    style: AppFont.workSans(size: 14, color: AppColors.inkMuted).copyWith(decoration: TextDecoration.underline),
                   ),
                 ),
               ],

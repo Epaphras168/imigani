@@ -54,7 +54,7 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.dusk,
+      backgroundColor: AppColors.background,
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
@@ -66,7 +66,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 const SizedBox(height: AppSpacing.xs),
                 Text(
                   'Komeza ku nkuru wasigayeho',
-                  style: AppFont.literata(size: 15, style: FontStyle.italic, color: AppColors.boneMuted),
+                  style: AppFont.literata(size: 15, style: FontStyle.italic, color: AppColors.inkMuted),
                 ),
                 const SizedBox(height: AppSpacing.lg),
                 AppInput(placeholder: 'Imeyili', icon: Icons.mail_outline, controller: _email, keyboardType: TextInputType.emailAddress, onChanged: (_) => setState(() {})),
@@ -88,7 +88,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                   child: Text(
                     'Nta konti ufite? Fungura konti',
-                    style: AppFont.workSans(size: 14, color: AppColors.boneMuted).copyWith(decoration: TextDecoration.underline),
+                    style: AppFont.workSans(size: 14, color: AppColors.inkMuted).copyWith(decoration: TextDecoration.underline),
                   ),
                 ),
               ],

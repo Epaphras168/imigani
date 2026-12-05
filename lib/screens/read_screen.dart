@@ -6,7 +6,7 @@ import '../widgets/app_icon_button.dart';
 import 'listen_screen.dart';
 
 const _textSizes = [16.0, 18.0, 21.0];
-const _highlightColors = [AppColors.ember, AppColors.danger, AppColors.moss, AppColors.bone];
+const _highlightColors = [AppColors.ember, AppColors.danger, AppColors.moss, AppColors.ink];
 
 class ReadScreen extends StatefulWidget {
   final Story story;
@@ -35,7 +35,7 @@ class _ReadScreenState extends State<ReadScreen> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(message, style: AppFont.workSans(size: 14)),
-        backgroundColor: AppColors.duskSurface,
+        backgroundColor: AppColors.surface,
         duration: const Duration(seconds: 2),
       ),
     );
@@ -50,7 +50,7 @@ class _ReadScreenState extends State<ReadScreen> {
     final restOfParagraph = paragraph.substring(1);
 
     return Scaffold(
-      backgroundColor: AppColors.dusk,
+      backgroundColor: AppColors.background,
       body: SafeArea(
         child: Column(
           children: [
@@ -70,7 +70,7 @@ class _ReadScreenState extends State<ReadScreen> {
                           width: 44,
                           height: 44,
                           child: Center(
-                            child: Text('Aa', style: AppFont.workSans(size: 16, weight: FontWeight.w600, color: AppColors.bone)),
+                            child: Text('Aa', style: AppFont.workSans(size: 16, weight: FontWeight.w600, color: AppColors.ink)),
                           ),
                         ),
                       ),
@@ -87,9 +87,9 @@ class _ReadScreenState extends State<ReadScreen> {
               ),
             ),
             const SizedBox(height: AppSpacing.md),
-            Text(story.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppFont.workSans(size: 16, weight: FontWeight.w600, color: AppColors.bone)),
+            Text(story.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppFont.workSans(size: 16, weight: FontWeight.w600, color: AppColors.ink)),
             const SizedBox(height: 2),
-            Text('Urup. $_page kuri ${story.paragraphs.length}', style: AppFont.workSans(size: 12, color: AppColors.boneMuted)),
+            Text('Urup. $_page kuri ${story.paragraphs.length}', style: AppFont.workSans(size: 12, color: AppColors.inkMuted)),
             const SizedBox(height: AppSpacing.md),
             _HighlightToolbar(
               selected: _highlight,
@@ -107,13 +107,13 @@ class _ReadScreenState extends State<ReadScreen> {
                     children: [
                       Text(
                         dropCap,
-                        style: AppFont.workSans(size: fontSize * 3, weight: FontWeight.w700, color: AppColors.bone),
+                        style: AppFont.workSans(size: fontSize * 3, weight: FontWeight.w700, color: AppColors.ink),
                       ),
                       const SizedBox(width: AppSpacing.sm),
                       Expanded(
                         child: Text(
                           restOfParagraph,
-                          style: AppFont.literata(size: fontSize, color: AppColors.bone, height: 1.75).copyWith(
+                          style: AppFont.literata(size: fontSize, color: AppColors.ink, height: 1.75).copyWith(
                             backgroundColor: _highlight?.withValues(alpha: 0.35),
                           ),
                         ),
@@ -143,7 +143,7 @@ class _ReadScreenState extends State<ReadScreen> {
                         margin: const EdgeInsets.symmetric(horizontal: 3),
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
-                          color: _page == i + 1 ? AppColors.bone : AppColors.boneMuted,
+                          color: _page == i + 1 ? AppColors.ink : AppColors.inkMuted,
                         ),
                       ),
                     ),
@@ -174,10 +174,10 @@ class _ReadScreenState extends State<ReadScreen> {
           height: 48,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(AppRadius.button),
-            color: filled ? AppColors.ember : AppColors.duskSurface,
+            color: filled ? AppColors.ember : AppColors.surface,
           ),
           alignment: Alignment.center,
-          child: Icon(icon, size: 22, color: filled ? AppColors.dusk : AppColors.bone),
+          child: Icon(icon, size: 22, color: filled ? AppColors.background : AppColors.ink),
         ),
       ),
     );
@@ -196,7 +196,7 @@ class _HighlightToolbar extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
-      decoration: BoxDecoration(color: AppColors.duskSurface, borderRadius: BorderRadius.circular(AppRadius.button)),
+      decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(AppRadius.button)),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -215,7 +215,7 @@ class _HighlightToolbar extends StatelessWidget {
                       color: color,
                       shape: BoxShape.circle,
                       // A ring around the colour that is currently on.
-                      border: Border.all(color: selected == color ? AppColors.bone : Colors.transparent, width: 2),
+                      border: Border.all(color: selected == color ? AppColors.ink : Colors.transparent, width: 2),
                     ),
                   ),
                 ),

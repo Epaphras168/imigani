@@ -31,11 +31,11 @@ class ImiganiApp extends StatelessWidget {
         debugShowCheckedModeBanner: false,
         theme: ThemeData(
           useMaterial3: true,
-          scaffoldBackgroundColor: AppColors.dusk,
+          scaffoldBackgroundColor: AppColors.background,
           colorScheme: ColorScheme.fromSeed(
             brightness: Brightness.dark,
             seedColor: AppColors.ember,
-            surface: AppColors.dusk,
+            surface: AppColors.background,
           ),
           splashFactory: NoSplash.splashFactory,
           highlightColor: Colors.transparent,

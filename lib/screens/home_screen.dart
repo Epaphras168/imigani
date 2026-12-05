@@ -47,7 +47,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final inProgress = store.inProgress;
 
     return Scaffold(
-      backgroundColor: AppColors.dusk,
+      backgroundColor: AppColors.background,
       body: Stack(
         children: [
           SafeArea(
@@ -67,8 +67,8 @@ class _HomeScreenState extends State<HomeScreen> {
                           icon: Icons.person_outline,
                           size: 36,
                           iconSize: 18,
-                          backgroundColor: AppColors.duskSurface,
-                          color: AppColors.bone,
+                          backgroundColor: AppColors.surface,
+                          color: AppColors.ink,
                         ),
                       ),
                     ],
@@ -96,7 +96,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   _pad(
                     Padding(
                       padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg),
-                      child: Text('Nta nkuru ibonetse.', style: AppFont.workSans(size: 14, color: AppColors.boneMuted)),
+                      child: Text('Nta nkuru ibonetse.', style: AppFont.workSans(size: 14, color: AppColors.inkMuted)),
                     ),
                   )
                 else
@@ -129,7 +129,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 height: 56,
                 decoration: BoxDecoration(color: AppColors.ember, borderRadius: BorderRadius.circular(AppRadius.card)),
                 alignment: Alignment.center,
-                child: const Icon(Icons.add, color: AppColors.dusk, size: 26),
+                child: const Icon(Icons.add, color: AppColors.background, size: 26),
               ),
             ),
           ),
@@ -149,12 +149,12 @@ class _SearchBar extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
       decoration: BoxDecoration(
-        color: AppColors.duskSurface,
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(AppRadius.input),
       ),
       child: Row(
         children: [
-          const Icon(Icons.search, size: 18, color: AppColors.boneMuted),
+          const Icon(Icons.search, size: 18, color: AppColors.inkMuted),
           const SizedBox(width: AppSpacing.sm),
           Expanded(
             child: TextField(
@@ -162,7 +162,7 @@ class _SearchBar extends StatelessWidget {
               style: AppFont.workSans(size: 15),
               decoration: InputDecoration(
                 hintText: 'Shakisha inkuru, cyangwa umwanditsi',
-                hintStyle: AppFont.workSans(size: 14, color: AppColors.boneMuted),
+                hintStyle: AppFont.workSans(size: 14, color: AppColors.inkMuted),
                 border: InputBorder.none,
                 isDense: true,
                 contentPadding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
@@ -189,7 +189,7 @@ class _CategoryRow extends StatelessWidget {
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: kCategories.map((entry) {
         final isSelected = selected == entry.key;
-        final color = isSelected ? AppColors.ember : AppColors.boneMuted;
+        final color = isSelected ? AppColors.ember : AppColors.inkMuted;
         return GestureDetector(
           behavior: HitTestBehavior.opaque,
           onTap: () => onSelect(entry.key),
@@ -236,7 +236,7 @@ class _FeaturedCard extends StatelessWidget {
               story.title,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: AppFont.workSans(size: 14, weight: FontWeight.w600, color: AppColors.bone),
+              style: AppFont.workSans(size: 14, weight: FontWeight.w600, color: AppColors.ink),
             ),
           ],
         ),
