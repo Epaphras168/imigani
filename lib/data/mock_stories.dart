@@ -13,7 +13,7 @@ const List<MapEntry<StoryCategory, IconData>> kCategories = [
 /// Local mock data — stands in for a real backend. `StoryStore` is the only
 /// place this list is read from, so swapping it for an API call later only
 /// means changing `StoryStore`.
-final List<Story> mockStories = [
+const List<Story> mockStories = [
   Story(
     id: '1',
     title: "Umukecuru n'Inkoko",
