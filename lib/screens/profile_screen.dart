@@ -6,20 +6,13 @@ import '../theme.dart';
 import '../widgets/app_card.dart';
 import 'cover_screen.dart';
 
-class _SettingRow {
+class _InfoRow {
   final IconData icon;
   final String label;
   final String value;
 
-  const _SettingRow(this.icon, this.label, [this.value = '']);
+  const _InfoRow(this.icon, this.label, this.value);
 }
-
-const _settings = [
-  _SettingRow(Icons.public, 'Ururimi', 'Ikinyarwanda'),
-  _SettingRow(Icons.mic_none, "Ijwi ry'inkuru", 'Nyogokuru'),
-  _SettingRow(Icons.credit_card, 'Kwishyura'),
-  _SettingRow(Icons.shield_outlined, 'Ubwigenge'),
-];
 
 /// "Aline Uwase" -> "AU", "Aline" -> "A". Falls back to "?" for no name.
 String _initials(String name) {
@@ -38,6 +31,12 @@ class ProfileScreen extends StatelessWidget {
     final canPop = Navigator.of(context).canPop();
     final user = FirebaseAuth.instance.currentUser;
     final name = (user?.displayName ?? '').isEmpty ? 'Mama' : user!.displayName!;
+    // Plain facts about the account. Nothing here pretends to be a button.
+    final rows = [
+      _InfoRow(Icons.mail_outline, 'Imeyili', user?.email ?? ''),
+      const _InfoRow(Icons.public, 'Ururimi', 'Ikinyarwanda'),
+      const _InfoRow(Icons.mic_none, "Ijwi ry'inkuru", 'Nyogokuru'),
+    ];
 
     return Scaffold(
       backgroundColor: AppColors.dusk,
@@ -73,7 +72,7 @@ class ProfileScreen extends StatelessWidget {
                         Container(
                           width: 52,
                           height: 52,
-                          decoration: const BoxDecoration(color: AppColors.bone, shape: BoxShape.circle),
+                          decoration: const BoxDecoration(color: AppColors.tintEmber, shape: BoxShape.circle),
                           alignment: Alignment.center,
                           child: Text(_initials(name), style: AppFont.workSans(size: 16, weight: FontWeight.w700, color: AppColors.ember)),
                         ),
@@ -90,9 +89,9 @@ class ProfileScreen extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: AppSpacing.xl),
-                  Text('Imigenzo', style: AppFont.workSans(size: 13, color: AppColors.boneMuted)),
+                  Text('Konti', style: AppFont.workSans(size: 13, color: AppColors.boneMuted)),
                   const SizedBox(height: AppSpacing.xs),
-                  for (int i = 0; i < _settings.length; i++) _settingRow(_settings[i], isLast: i == _settings.length - 1),
+                  for (int i = 0; i < rows.length; i++) _infoRow(rows[i], isLast: i == rows.length - 1),
                   const SizedBox(height: AppSpacing.xl),
                   GestureDetector(
                     onTap: () async {
@@ -107,9 +106,9 @@ class ProfileScreen extends StatelessWidget {
                       padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
                       child: Row(
                         children: [
-                          const Icon(Icons.logout, size: 18, color: AppColors.clay),
+                          const Icon(Icons.logout, size: 18, color: AppColors.danger),
                           const SizedBox(width: AppSpacing.sm),
-                          Text('Gusohoka', style: AppFont.workSans(size: 15, weight: FontWeight.w600, color: AppColors.clay)),
+                          Text('Gusohoka', style: AppFont.workSans(size: 15, weight: FontWeight.w600, color: AppColors.danger)),
                         ],
                       ),
                     ),
@@ -124,7 +123,7 @@ class ProfileScreen extends StatelessWidget {
     );
   }
 
-  Widget _settingRow(_SettingRow row, {required bool isLast}) {
+  Widget _infoRow(_InfoRow row, {required bool isLast}) {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
       decoration: BoxDecoration(
@@ -134,12 +133,16 @@ class ProfileScreen extends StatelessWidget {
         children: [
           Icon(row.icon, size: 18, color: AppColors.boneMuted),
           const SizedBox(width: AppSpacing.md),
-          Expanded(child: Text(row.label, style: AppFont.workSans(size: 15))),
-          if (row.value.isNotEmpty) ...[
-            Text(row.value, style: AppFont.workSans(size: 14, color: AppColors.boneMuted)),
-            const SizedBox(width: AppSpacing.xs),
-          ],
-          const Icon(Icons.chevron_right, size: 18, color: AppColors.boneMuted),
+          Text(row.label, style: AppFont.workSans(size: 15)),
+          const SizedBox(width: AppSpacing.md),
+          Expanded(
+            child: Text(
+              row.value,
+              textAlign: TextAlign.end,
+              overflow: TextOverflow.ellipsis,
+              style: AppFont.workSans(size: 14, color: AppColors.boneMuted),
+            ),
+          ),
         ],
       ),
     );

@@ -5,6 +5,7 @@ import '../state/story_store.dart';
 import '../theme.dart';
 import '../widgets/app_button.dart';
 import '../widgets/app_card.dart';
+import '../widgets/app_icon_button.dart';
 import 'main_tabs_screen.dart';
 
 class ApproveScreen extends StatelessWidget {
@@ -34,12 +35,9 @@ class ApproveScreen extends StatelessWidget {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  GestureDetector(
-                    onTap: () => Navigator.of(context).pop(),
-                    child: const Icon(Icons.close, color: AppColors.bone),
-                  ),
+                  AppIconButton(icon: Icons.close, onTap: () => Navigator.of(context).pop()),
                   Text('Suzuma inkuru', style: AppFont.fraunces(size: 19, weight: FontWeight.w600)),
-                  const SizedBox(width: 22),
+                  const SizedBox(width: 44),
                 ],
               ),
             ),
@@ -52,7 +50,6 @@ class ApproveScreen extends StatelessWidget {
                     decoration: BoxDecoration(
                       color: AppColors.duskSurface,
                       borderRadius: BorderRadius.circular(AppRadius.card),
-                      border: Border.all(color: AppColors.moss),
                     ),
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
