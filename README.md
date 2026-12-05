@@ -44,7 +44,7 @@ One journey, start to finish: sign up, write a new story for a child, approve it
 
 **Read and listen**
 - Read screen paginates the story text, with three text sizes, four highlight colours and a copy-page button
-- Listen screen with play/pause, 10-second back and forward, a progress bar and 1x / 1.25x / 1.5x speed
+- Listen screen reads the story aloud with the phone's own text-to-speech voice, with play/pause, 10-second back and forward, a progress bar that follows the speech and 1x / 1.25x / 1.5x speed
 
 ## Screenshots
 
@@ -65,6 +65,7 @@ Captured from the running app at phone size (390 × 844).
 | Framework | Flutter, Dart (Material 3, dark theme) |
 | Backend | Firebase Authentication and Cloud Firestore |
 | State management | `provider` with one `ChangeNotifier`, `StoryStore` |
+| Read aloud | `flutter_tts` (phone text-to-speech) |
 | Fonts | Fraunces, Work Sans, Literata (`google_fonts`) |
 
 **How the data flows.** `StoryStore` is the single place that knows where stories come from. It merges the built-in library with the signed-in mother's own stories from Firestore, and it listens to `authStateChanges()` so the right stories load on sign in and clear on sign out. Screens only call `context.watch<StoryStore>()`, so they never talk to Firebase directly (except sign in/out).
@@ -87,7 +88,7 @@ lib/
 ### Honest status
 
 - Story text is composed from a template using the child's name, favourite thing, mood and length. It is **not** yet written by an AI model; `generateStory()` in `lib/services/generate_story.dart` is the one function to replace.
-- The Listen screen simulates playback with a timer and does not yet read the story aloud.
+- Listen uses the phone's built-in text-to-speech (`flutter_tts`). It asks for a Kinyarwanda voice; if the phone has none, the app says so and uses the default voice, which may pronounce Kinyarwanda poorly. Recorded narration is a possible next step.
 
 ## Run it yourself
 

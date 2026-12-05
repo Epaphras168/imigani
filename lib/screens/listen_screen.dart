@@ -1,12 +1,13 @@
-import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:flutter_tts/flutter_tts.dart';
 import '../models/story.dart';
 import '../theme.dart';
 import '../widgets/app_icon_button.dart';
 import '../widgets/story_badge.dart';
 
 const _speeds = ['1x', '1.25x', '1.5x'];
-const _speedFactors = [1.0, 1.25, 1.5];
+// flutter_tts speech rates: 0.5 is normal speaking speed on a phone.
+const _speechRates = [0.5, 0.625, 0.75];
 const _barCount = 36;
 
 class ListenScreen extends StatefulWidget {
@@ -18,42 +19,109 @@ class ListenScreen extends StatefulWidget {
   State<ListenScreen> createState() => _ListenScreenState();
 }
 
+/// Reads the story aloud with the phone's own text-to-speech voice.
 class _ListenScreenState extends State<ListenScreen> {
+  final FlutterTts _tts = FlutterTts();
   bool _isPlaying = false;
-  double _elapsed = 0; // seconds played so far
+  int _offset = 0; // how many characters of the story have been spoken
+  int _startAt = 0; // where in the text the current speech began
   int _speedIndex = 0;
-  Timer? _timer;
+  bool _voiceMissing = false; // true when the phone has no Kinyarwanda voice
+
+  // The whole story as one piece of text, paragraphs separated by a blank line.
+  late final String _text = widget.story.paragraphs.join('\n\n');
 
   int get _totalSeconds => widget.story.durationMin * 60;
 
-  void _togglePlay() {
-    // Pressing play on a finished story starts it again.
-    if (!_isPlaying && _elapsed >= _totalSeconds) _elapsed = 0;
-    setState(() => _isPlaying = !_isPlaying);
-    _timer?.cancel();
-    if (_isPlaying) {
-      // One tick per second; faster speeds move the position further per tick.
-      _timer = Timer.periodic(const Duration(seconds: 1), (_) {
-        setState(() {
-          _elapsed += _speedFactors[_speedIndex];
-          if (_elapsed >= _totalSeconds) {
-            _elapsed = _totalSeconds.toDouble();
-            _timer?.cancel();
-            _isPlaying = false;
-          }
-        });
+  @override
+  void initState() {
+    super.initState();
+    _setupVoice();
+  }
+
+  Future<void> _setupVoice() async {
+    // Use a Kinyarwanda voice if the phone has one.
+    var found = false;
+    try {
+      for (final language in ['rw-RW', 'rw']) {
+        final available = await _tts.isLanguageAvailable(language);
+        if (available == true || available == 1) {
+          await _tts.setLanguage(language);
+          found = true;
+          break;
+        }
+      }
+    } catch (_) {
+      found = false;
+    }
+
+    // Called while speaking: [end] is how far into the spoken text we are.
+    _tts.setProgressHandler((text, start, end, word) {
+      if (!mounted) return;
+      setState(() => _offset = _startAt + end);
+    });
+    _tts.setCompletionHandler(() {
+      if (!mounted) return;
+      setState(() {
+        _isPlaying = false;
+        _offset = _text.length;
       });
+    });
+    _tts.setErrorHandler((message) {
+      if (!mounted) return;
+      setState(() => _isPlaying = false);
+    });
+
+    if (!mounted) return;
+    setState(() => _voiceMissing = !found);
+  }
+
+  /// Starts speaking from character [from] to the end of the story.
+  Future<void> _speakFrom(int from) async {
+    _startAt = from.clamp(0, _text.length);
+    _offset = _startAt;
+    await _tts.setSpeechRate(_speechRates[_speedIndex]);
+    if (!mounted) return;
+    setState(() => _isPlaying = true);
+    await _tts.speak(_text.substring(_startAt));
+  }
+
+  Future<void> _togglePlay() async {
+    if (_isPlaying) {
+      // Pause = stop now and remember where we were.
+      await _tts.stop();
+      if (!mounted) return;
+      setState(() => _isPlaying = false);
+    } else {
+      // Pressing play on a finished story starts it again.
+      await _speakFrom(_offset >= _text.length ? 0 : _offset);
     }
   }
 
-  /// Jump forward or back, staying between the start and the end.
-  void _seek(int seconds) {
-    setState(() => _elapsed = (_elapsed + seconds).clamp(0, _totalSeconds).toDouble());
+  /// Jump forward or back by about [seconds] of speech.
+  Future<void> _seek(int seconds) async {
+    final charsPerSecond = _text.length / _totalSeconds;
+    final target = (_offset + seconds * charsPerSecond).round().clamp(0, _text.length);
+    if (_isPlaying) {
+      await _tts.stop();
+      await _speakFrom(target);
+    } else {
+      setState(() => _offset = target);
+    }
+  }
+
+  Future<void> _nextSpeed() async {
+    setState(() => _speedIndex = (_speedIndex + 1) % _speeds.length);
+    // A new speed only applies to new speech, so restart from where we are.
+    if (_isPlaying) {
+      await _tts.stop();
+      await _speakFrom(_offset);
+    }
   }
 
   @override
   void dispose() {
-    _timer?.cancel();
+    _tts.stop();
     super.dispose();
   }
 
@@ -66,7 +134,8 @@ class _ListenScreenState extends State<ListenScreen> {
   @override
   Widget build(BuildContext context) {
     final story = widget.story;
-    final progress = _totalSeconds > 0 ? _elapsed / _totalSeconds : 0.0;
+    final progress = _text.isEmpty ? 0.0 : (_offset / _text.length).clamp(0.0, 1.0);
+    final elapsedSeconds = (progress * _totalSeconds).round();
     final activeBars = (progress * _barCount).round();
 
     return Scaffold(
@@ -96,7 +165,7 @@ class _ListenScreenState extends State<ListenScreen> {
                     const SizedBox(height: AppSpacing.lg),
                     Text(story.title, textAlign: TextAlign.center, maxLines: 2, style: AppFont.fraunces(size: 22, weight: FontWeight.w600)),
                     const SizedBox(height: AppSpacing.xs),
-                    Text(story.narrator, style: AppFont.workSans(size: 13, color: AppColors.inkMuted)),
+                    Text('Ijwi rya telefone yawe', style: AppFont.workSans(size: 13, color: AppColors.inkMuted)),
                     const SizedBox(height: AppSpacing.xl),
                     SizedBox(
                       height: 36,
@@ -121,7 +190,7 @@ class _ListenScreenState extends State<ListenScreen> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text(_formatTime(_elapsed.floor()), style: AppFont.workSans(size: 12, color: AppColors.inkMuted)),
+                        Text(_formatTime(elapsedSeconds), style: AppFont.workSans(size: 12, color: AppColors.inkMuted)),
                         Text(_formatTime(_totalSeconds), style: AppFont.workSans(size: 12, color: AppColors.inkMuted)),
                       ],
                     ),
@@ -146,9 +215,7 @@ class _ListenScreenState extends State<ListenScreen> {
                         const SizedBox(width: AppSpacing.md),
                         GestureDetector(
                           behavior: HitTestBehavior.opaque,
-                          onTap: () {
-                            setState(() => _speedIndex = (_speedIndex + 1) % _speeds.length);
-                          },
+                          onTap: _nextSpeed,
                           child: Container(
                             width: 52,
                             height: 36,
@@ -163,6 +230,14 @@ class _ListenScreenState extends State<ListenScreen> {
                         ),
                       ],
                     ),
+                    if (_voiceMissing) ...[
+                      const SizedBox(height: AppSpacing.lg),
+                      Text(
+                        "Telefone yawe nta jwi ry'Ikinyarwanda ifite. Hazakoreshwa ijwi risanzwe.",
+                        textAlign: TextAlign.center,
+                        style: AppFont.workSans(size: 12, color: AppColors.inkMuted),
+                      ),
+                    ],
                   ],
                 ),
               ),
