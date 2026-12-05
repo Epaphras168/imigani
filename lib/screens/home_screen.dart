@@ -1,10 +1,10 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../data/mock_stories.dart';
 import '../models/story.dart';
 import '../state/story_store.dart';
 import '../theme.dart';
-import '../widgets/icon_circle.dart';
 import '../widgets/progress_bar.dart';
 import '../widgets/story_badge.dart';
 import 'story_detail_screen.dart';
@@ -46,94 +46,213 @@ class _HomeScreenState extends State<HomeScreen> {
     final featured = filtering ? shelf : shelf.take(5).toList();
     final inProgress = store.inProgress;
 
+    // First name of whoever is signed in, for the greeting.
+    final fullName = FirebaseAuth.instance.currentUser?.displayName ?? '';
+    final firstName = fullName.trim().isEmpty ? 'Mama' : fullName.trim().split(' ').first;
+
     return Scaffold(
       backgroundColor: AppColors.background,
-      body: Stack(
+      body: SafeArea(
+        child: ListView(
+          // No side padding on the page itself: each section pads itself,
+          // so the story shelf can scroll all the way to the screen edge.
+          padding: const EdgeInsets.fromLTRB(0, AppSpacing.md, 0, AppSpacing.xxl),
+          children: [
+            _pad(
+              Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('Mwiriwe,', style: AppFont.workSans(size: 15, color: AppColors.inkMuted)),
+                        Text(firstName, style: AppFont.fraunces(size: 32, weight: FontWeight.w600)),
+                      ],
+                    ),
+                  ),
+                  GestureDetector(
+                    onTap: widget.onOpenProfile,
+                    child: Container(
+                      width: 44,
+                      height: 44,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(color: AppColors.tintEmber, shape: BoxShape.circle),
+                      child: Text(
+                        firstName.substring(0, 1).toUpperCase(),
+                        style: AppFont.fraunces(size: 20, weight: FontWeight.w600, color: AppColors.ember),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: AppSpacing.lg),
+            // The main action: start a new story.
+            _pad(_NewStoryCard(onTap: widget.onCreateStory)),
+            if (inProgress.isNotEmpty) ...[
+              const SizedBox(height: AppSpacing.xl),
+              _pad(Text('Komeza inkuru yawe', style: AppFont.fraunces(size: 18, weight: FontWeight.w600))),
+              const SizedBox(height: AppSpacing.sm),
+              _pad(_ContinueCard(story: inProgress.first)),
+              ...inProgress.skip(1).map((s) => _pad(_InProgressRow(story: s))),
+            ],
+            const SizedBox(height: AppSpacing.xl),
+            _pad(_SearchBar(onChanged: (text) => setState(() => _query = text))),
+            const SizedBox(height: AppSpacing.md),
+            _pad(
+              _CategoryRow(
+                selected: _category,
+                // Tapping the chosen category again clears the filter.
+                onSelect: (c) => setState(() => _category = _category == c ? null : c),
+              ),
+            ),
+            const SizedBox(height: AppSpacing.lg),
+            _pad(
+              Text(
+                filtering ? 'Ibyabonetse' : 'Ibizwi cyane',
+                style: AppFont.fraunces(size: 18, weight: FontWeight.w600),
+              ),
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            if (featured.isEmpty)
+              _pad(
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg),
+                  child: Text('Nta nkuru ibonetse.', style: AppFont.workSans(size: 14, color: AppColors.inkMuted)),
+                ),
+              )
+            else
+              SizedBox(
+                height: 120,
+                child: ListView.separated(
+                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+                  scrollDirection: Axis.horizontal,
+                  itemCount: featured.length,
+                  separatorBuilder: (_, __) => const SizedBox(width: AppSpacing.md),
+                  itemBuilder: (context, i) => _FeaturedCard(story: featured[i]),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// The big orange card that starts a new story.
+class _NewStoryCard extends StatelessWidget {
+  final VoidCallback onTap;
+
+  const _NewStoryCard({required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.all(AppSpacing.lg),
+        decoration: BoxDecoration(color: AppColors.ember, borderRadius: BorderRadius.circular(AppRadius.card)),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('Andika inkuru nshya', style: AppFont.fraunces(size: 21, weight: FontWeight.w600, color: AppColors.onAccent)),
+                  const SizedBox(height: AppSpacing.xs),
+                  Text(
+                    "Hitamo izina ry'umwana n'ikintu akunda",
+                    style: AppFont.workSans(size: 13, color: AppColors.onAccent.withValues(alpha: 0.85)),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: AppSpacing.md),
+            const Icon(Icons.auto_awesome, color: AppColors.onAccent, size: 28),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// A small white pill with an icon and a short label (category, minutes).
+class _MetaChip extends StatelessWidget {
+  final IconData icon;
+  final String label;
+
+  const _MetaChip(this.icon, this.label);
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xs),
+      decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(AppRadius.pill)),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
         children: [
-          SafeArea(
-            child: ListView(
-              // No side padding on the page itself: each section pads itself,
-              // so the story shelf can scroll all the way to the screen edge.
-              padding: const EdgeInsets.fromLTRB(0, AppSpacing.md, 0, AppSpacing.xxl * 2),
+          Icon(icon, size: 13, color: AppColors.ember),
+          const SizedBox(width: AppSpacing.xs),
+          Text(label, style: AppFont.workSans(size: 12, color: AppColors.inkMuted)),
+        ],
+      ),
+    );
+  }
+}
+
+/// The story you were reading, with its progress.
+class _ContinueCard extends StatelessWidget {
+  final Story story;
+
+  const _ContinueCard({required this.story});
+
+  @override
+  Widget build(BuildContext context) {
+    final progress = story.progress ?? 0;
+    return GestureDetector(
+      onTap: () => Navigator.of(context).push(
+        MaterialPageRoute(builder: (_) => StoryDetailScreen(story: story)),
+      ),
+      child: Container(
+        padding: const EdgeInsets.all(AppSpacing.lg),
+        decoration: BoxDecoration(color: AppColors.tint(story.color), borderRadius: BorderRadius.circular(AppRadius.card)),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _pad(
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Imigani', style: AppFont.fraunces(size: 24, weight: FontWeight.w600)),
-                      GestureDetector(
-                        onTap: widget.onOpenProfile,
-                        child: const IconCircle(
-                          icon: Icons.person_outline,
-                          size: 36,
-                          iconSize: 18,
-                          backgroundColor: AppColors.surface,
-                          color: AppColors.ink,
-                        ),
+                      Text(story.title, style: AppFont.fraunces(size: 21, weight: FontWeight.w600)),
+                      const SizedBox(height: AppSpacing.sm),
+                      Wrap(
+                        spacing: AppSpacing.sm,
+                        runSpacing: AppSpacing.xs,
+                        children: [
+                          _MetaChip(Icons.favorite, story.category.label),
+                          _MetaChip(Icons.schedule, '${story.durationMin} min'),
+                        ],
                       ),
                     ],
                   ),
                 ),
-                const SizedBox(height: AppSpacing.md),
-                _pad(_SearchBar(onChanged: (text) => setState(() => _query = text))),
-                const SizedBox(height: AppSpacing.lg),
-                _pad(
-                  _CategoryRow(
-                    selected: _category,
-                    // Tapping the chosen category again clears the filter.
-                    onSelect: (c) => setState(() => _category = _category == c ? null : c),
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.lg),
-                _pad(
-                  Text(
-                    filtering ? 'Ibyabonetse' : 'Ibizwi cyane',
-                    style: AppFont.fraunces(size: 18, weight: FontWeight.w600),
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.sm),
-                if (featured.isEmpty)
-                  _pad(
-                    Padding(
-                      padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg),
-                      child: Text('Nta nkuru ibonetse.', style: AppFont.workSans(size: 14, color: AppColors.inkMuted)),
-                    ),
-                  )
-                else
-                  SizedBox(
-                    height: 120,
-                    child: ListView.separated(
-                      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-                      scrollDirection: Axis.horizontal,
-                      itemCount: featured.length,
-                      separatorBuilder: (_, __) => const SizedBox(width: AppSpacing.md),
-                      itemBuilder: (context, i) => _FeaturedCard(story: featured[i]),
-                    ),
-                  ),
-                if (inProgress.isNotEmpty) ...[
-                  const SizedBox(height: AppSpacing.lg),
-                  _pad(Text('Uracyasoma', style: AppFont.fraunces(size: 18, weight: FontWeight.w600))),
-                  const SizedBox(height: AppSpacing.sm),
-                  ...inProgress.map((s) => _pad(_InProgressRow(story: s))),
-                ],
+                const SizedBox(width: AppSpacing.md),
+                Icon(story.icon, size: 40, color: AppColors.onTint(story.color)),
               ],
             ),
-          ),
-          Positioned(
-            right: AppSpacing.lg,
-            bottom: AppSpacing.xl,
-            child: GestureDetector(
-              onTap: widget.onCreateStory,
-              child: Container(
-                width: 56,
-                height: 56,
-                decoration: BoxDecoration(color: AppColors.ember, borderRadius: BorderRadius.circular(AppRadius.card)),
-                alignment: Alignment.center,
-                child: const Icon(Icons.add, color: AppColors.background, size: 26),
-              ),
+            const SizedBox(height: AppSpacing.lg),
+            Row(
+              children: [
+                Expanded(child: AppProgressBar(progress: progress, trackColor: AppColors.surface)),
+                const SizedBox(width: AppSpacing.md),
+                Text('${(progress * 100).round()}%', style: AppFont.workSans(size: 13, color: AppColors.inkMuted)),
+              ],
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -151,6 +270,7 @@ class _SearchBar extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(AppRadius.input),
+        border: Border.all(color: AppColors.line),
       ),
       child: Row(
         children: [

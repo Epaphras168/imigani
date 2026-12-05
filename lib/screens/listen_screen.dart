@@ -110,7 +110,7 @@ class _ListenScreenState extends State<ListenScreen> {
                             height: height,
                             margin: const EdgeInsets.symmetric(horizontal: 1.5),
                             decoration: BoxDecoration(
-                              color: i < activeBars ? AppColors.onTint(story.color) : AppColors.surface,
+                              color: i < activeBars ? AppColors.onTint(story.color) : AppColors.line,
                               borderRadius: BorderRadius.circular(2),
                             ),
                           );
@@ -138,7 +138,7 @@ class _ListenScreenState extends State<ListenScreen> {
                             height: 64,
                             decoration: BoxDecoration(color: AppColors.ember, borderRadius: BorderRadius.circular(AppRadius.card)),
                             alignment: Alignment.center,
-                            child: Icon(_isPlaying ? Icons.pause : Icons.play_arrow, size: 30, color: AppColors.background),
+                            child: Icon(_isPlaying ? Icons.pause : Icons.play_arrow, size: 30, color: AppColors.onAccent),
                           ),
                         ),
                         const SizedBox(width: AppSpacing.md),
@@ -155,6 +155,7 @@ class _ListenScreenState extends State<ListenScreen> {
                             alignment: Alignment.center,
                             decoration: BoxDecoration(
                               color: AppColors.surface,
+                              border: Border.all(color: AppColors.line),
                               borderRadius: BorderRadius.circular(AppRadius.button),
                             ),
                             child: Text(_speeds[_speedIndex], style: AppFont.workSans(size: 13, weight: FontWeight.w600, color: AppColors.ink)),

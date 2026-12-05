@@ -41,7 +41,7 @@ class _MainTabsScreenState extends State<MainTabsScreen> {
           backgroundColor: Colors.transparent,
           elevation: 0,
           type: BottomNavigationBarType.fixed,
-          selectedItemColor: AppColors.ink,
+          selectedItemColor: AppColors.ember,
           unselectedItemColor: AppColors.inkMuted,
           selectedLabelStyle: AppFont.workSans(size: 11, weight: FontWeight.w600),
           unselectedLabelStyle: AppFont.workSans(size: 11),

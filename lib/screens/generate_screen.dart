@@ -91,10 +91,11 @@ class _GenerateScreenState extends State<GenerateScreen> {
                               decoration: BoxDecoration(
                                 color: selected ? AppColors.ember : AppColors.surface,
                                 borderRadius: BorderRadius.circular(AppRadius.button),
+                                border: Border.all(color: selected ? AppColors.ember : AppColors.line),
                               ),
                               child: Text(
                                 l.label,
-                                style: AppFont.workSans(size: 14, color: selected ? AppColors.background : AppColors.ink),
+                                style: AppFont.workSans(size: 14, color: selected ? AppColors.onAccent : AppColors.ink),
                               ),
                             ),
                           ),

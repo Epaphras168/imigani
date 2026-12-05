@@ -30,7 +30,7 @@ class AppButton extends StatelessWidget {
     switch (variant) {
       case AppButtonVariant.primary:
         background = AppColors.ember;
-        textColor = AppColors.background;
+        textColor = AppColors.onAccent;
         break;
       case AppButtonVariant.dark:
         background = AppColors.surface;
@@ -39,7 +39,7 @@ class AppButton extends StatelessWidget {
       case AppButtonVariant.secondary:
         background = Colors.transparent;
         textColor = AppColors.ink;
-        border = Border.all(color: AppColors.line);
+        border = Border.all(color: AppColors.lineStrong);
         break;
       case AppButtonVariant.text:
         background = Colors.transparent;
