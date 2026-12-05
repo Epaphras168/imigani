@@ -49,16 +49,35 @@ class _StoryDetailScreenState extends State<StoryDetailScreen> {
               child: ListView(
                 padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
                 children: [
-                  Container(
-                    height: 180,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(color: story.color, borderRadius: BorderRadius.circular(AppRadius.card)),
-                    child: Icon(story.icon, size: 40, color: AppColors.bone),
+                  // Text-forward header: a small colored badge beside the title,
+                  // not a giant block. The full colored block is saved for the
+                  // home shelf and the Listen screen's cover art.
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Container(
+                        width: 56,
+                        height: 56,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: story.color,
+                          borderRadius: BorderRadius.circular(AppRadius.button),
+                        ),
+                        child: Icon(story.icon, size: 26, color: AppColors.bone),
+                      ),
+                      const SizedBox(width: AppSpacing.md),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(story.title, style: AppFont.fraunces(size: 26, weight: FontWeight.w600)),
+                            const SizedBox(height: 4),
+                            Text(story.byline, style: AppFont.workSans(size: 14, color: AppColors.boneMuted)),
+                          ],
+                        ),
+                      ),
+                    ],
                   ),
-                  const SizedBox(height: AppSpacing.lg),
-                  Text(story.title, style: AppFont.fraunces(size: 26, weight: FontWeight.w600)),
-                  const SizedBox(height: 4),
-                  Text(story.byline, style: AppFont.workSans(size: 14, color: AppColors.boneMuted)),
                   const SizedBox(height: AppSpacing.lg),
                   Row(
                     children: [
