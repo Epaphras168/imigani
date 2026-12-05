@@ -122,31 +122,29 @@ class _SearchBar extends StatelessWidget {
   }
 }
 
+/// A quiet row of icon + label, no boxes. The boxed treatment is saved for
+/// the story cards below, so those are what the eye lands on first.
 class _CategoryGrid extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    return Wrap(
-      spacing: AppSpacing.sm,
-      runSpacing: AppSpacing.sm,
-      children: kCategories.map((entry) {
-        final width = (MediaQuery.of(context).size.width - AppSpacing.lg * 2 - AppSpacing.sm) / 2;
-        return Container(
-          width: width,
-          padding: const EdgeInsets.all(AppSpacing.sm),
-          decoration: BoxDecoration(
-            color: AppColors.duskSurface,
-            borderRadius: BorderRadius.circular(AppRadius.card),
-            border: Border.all(color: AppColors.line),
-          ),
-          child: Row(
+    return SizedBox(
+      height: 64,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        itemCount: kCategories.length,
+        separatorBuilder: (_, __) => const SizedBox(width: AppSpacing.xl),
+        itemBuilder: (context, i) {
+          final entry = kCategories[i];
+          return Column(
+            mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              IconCircle(icon: entry.value, size: 32, iconSize: 15, backgroundColor: AppColors.dusk, color: AppColors.bone),
-              const SizedBox(width: AppSpacing.sm),
-              Text(entry.key.label, style: AppFont.workSans(size: 14)),
+              Icon(entry.value, size: 24, color: AppColors.ember),
+              const SizedBox(height: AppSpacing.xs),
+              Text(entry.key.label, style: AppFont.workSans(size: 13, color: AppColors.boneMuted)),
             ],
-          ),
-        );
-      }).toList(),
+          );
+        },
+      ),
     );
   }
 }
