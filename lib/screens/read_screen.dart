@@ -22,13 +22,19 @@ class _ReadScreenState extends State<ReadScreen> {
   int _sizeIndex = 1;
   Color? _highlight; // null = no highlight
 
-  /// Puts the current page's text on the clipboard and says so.
+  /// Puts the current page's text on the clipboard and says whether it worked.
   Future<void> _copyPage(String text) async {
-    await Clipboard.setData(ClipboardData(text: text));
+    String message;
+    try {
+      await Clipboard.setData(ClipboardData(text: text));
+      message = 'Byandukuwe.';
+    } catch (_) {
+      message = 'Ntibyakunze kwandukura.';
+    }
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text('Byandukuwe.', style: AppFont.workSans(size: 14)),
+        content: Text(message, style: AppFont.workSans(size: 14)),
         backgroundColor: AppColors.duskSurface,
         duration: const Duration(seconds: 2),
       ),
