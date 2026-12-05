@@ -94,6 +94,7 @@ class _HomeScreenState extends State<HomeScreen> {
               _pad(Text('Komeza inkuru yawe', style: AppFont.fraunces(size: 18, weight: FontWeight.w600))),
               const SizedBox(height: AppSpacing.sm),
               _pad(_ContinueCard(story: inProgress.first)),
+              const SizedBox(height: AppSpacing.lg),
               ...inProgress.skip(1).map((s) => _pad(_InProgressRow(story: s))),
             ],
             const SizedBox(height: AppSpacing.xl),
@@ -373,6 +374,8 @@ class _InProgressRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
+      // opaque: the empty space in the row counts as a tap too, not just the text.
+      behavior: HitTestBehavior.opaque,
       onTap: () => Navigator.of(context).push(
         MaterialPageRoute(builder: (_) => StoryDetailScreen(story: story)),
       ),
