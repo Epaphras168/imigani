@@ -16,6 +16,10 @@ class _LoginScreenState extends State<LoginScreen> {
   final _email = TextEditingController();
   final _password = TextEditingController();
 
+  // Same idea as GenerateScreen: the button stays disabled until both
+  // fields have something in them.
+  bool get _canSubmit => _email.text.trim().isNotEmpty && _password.text.trim().isNotEmpty;
+
   void _login() {
     // No backend yet — any input just continues to the app.
     Navigator.of(context).pushAndRemoveUntil(
@@ -42,11 +46,11 @@ class _LoginScreenState extends State<LoginScreen> {
                   style: AppFont.literata(size: 15, style: FontStyle.italic, color: AppColors.boneMuted),
                 ),
                 const SizedBox(height: AppSpacing.lg),
-                AppInput(placeholder: 'Imeyili', icon: Icons.mail_outline, controller: _email, keyboardType: TextInputType.emailAddress),
+                AppInput(placeholder: 'Imeyili', icon: Icons.mail_outline, controller: _email, keyboardType: TextInputType.emailAddress, onChanged: (_) => setState(() {})),
                 const SizedBox(height: AppSpacing.md),
-                AppInput(placeholder: 'Ijambobanga', icon: Icons.lock_outline, controller: _password, obscureText: true),
+                AppInput(placeholder: 'Ijambobanga', icon: Icons.lock_outline, controller: _password, obscureText: true, onChanged: (_) => setState(() {})),
                 const SizedBox(height: AppSpacing.lg),
-                AppButton(title: 'Injira', onPressed: _login),
+                AppButton(title: 'Injira', onPressed: _canSubmit ? _login : null),
                 const SizedBox(height: AppSpacing.lg),
                 GestureDetector(
                   onTap: () => Navigator.of(context).pushReplacement(

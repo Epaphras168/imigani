@@ -17,6 +17,9 @@ class _SignupScreenState extends State<SignupScreen> {
   final _email = TextEditingController();
   final _password = TextEditingController();
 
+  bool get _canSubmit =>
+      _name.text.trim().isNotEmpty && _email.text.trim().isNotEmpty && _password.text.trim().isNotEmpty;
+
   void _signup() {
     Navigator.of(context).pushAndRemoveUntil(
       MaterialPageRoute(builder: (_) => const MainTabsScreen()),
@@ -42,13 +45,13 @@ class _SignupScreenState extends State<SignupScreen> {
                   style: AppFont.literata(size: 15, style: FontStyle.italic, color: AppColors.boneMuted),
                 ),
                 const SizedBox(height: AppSpacing.lg),
-                AppInput(placeholder: 'Amazina yawe', icon: Icons.person_outline, controller: _name),
+                AppInput(placeholder: 'Amazina yawe', icon: Icons.person_outline, controller: _name, onChanged: (_) => setState(() {})),
                 const SizedBox(height: AppSpacing.md),
-                AppInput(placeholder: 'Imeyili', icon: Icons.mail_outline, controller: _email, keyboardType: TextInputType.emailAddress),
+                AppInput(placeholder: 'Imeyili', icon: Icons.mail_outline, controller: _email, keyboardType: TextInputType.emailAddress, onChanged: (_) => setState(() {})),
                 const SizedBox(height: AppSpacing.md),
-                AppInput(placeholder: 'Ijambobanga', icon: Icons.lock_outline, controller: _password, obscureText: true),
+                AppInput(placeholder: 'Ijambobanga', icon: Icons.lock_outline, controller: _password, obscureText: true, onChanged: (_) => setState(() {})),
                 const SizedBox(height: AppSpacing.lg),
-                AppButton(title: 'Fungura konti', onPressed: _signup),
+                AppButton(title: 'Fungura konti', onPressed: _canSubmit ? _signup : null),
                 const SizedBox(height: AppSpacing.lg),
                 GestureDetector(
                   onTap: () => Navigator.of(context).pushReplacement(
