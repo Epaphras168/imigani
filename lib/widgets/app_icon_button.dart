@@ -13,7 +13,7 @@ class AppIconButton extends StatelessWidget {
     super.key,
     required this.icon,
     required this.onTap,
-    this.color = AppColors.bone,
+    this.color = AppColors.ink,
     this.size = 24,
   });
 

@@ -22,7 +22,7 @@ class _StoryDetailScreenState extends State<StoryDetailScreen> {
     final story = widget.story;
 
     return Scaffold(
-      backgroundColor: AppColors.dusk,
+      backgroundColor: AppColors.background,
       body: SafeArea(
         child: Column(
           children: [
@@ -51,7 +51,7 @@ class _StoryDetailScreenState extends State<StoryDetailScreen> {
                           children: [
                             Text(story.title, style: AppFont.fraunces(size: 26, weight: FontWeight.w600)),
                             const SizedBox(height: 4),
-                            Text(story.byline, style: AppFont.workSans(size: 14, color: AppColors.boneMuted)),
+                            Text(story.byline, style: AppFont.workSans(size: 14, color: AppColors.inkMuted)),
                           ],
                         ),
                       ),
@@ -108,7 +108,7 @@ class _StoryDetailScreenState extends State<StoryDetailScreen> {
   Widget _stat(IconData icon, String value) {
     return Row(
       children: [
-        Icon(icon, size: 15, color: AppColors.boneMuted),
+        Icon(icon, size: 15, color: AppColors.inkMuted),
         const SizedBox(width: AppSpacing.xs),
         Text(value, style: AppFont.workSans(size: 13)),
       ],

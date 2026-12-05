@@ -19,12 +19,12 @@ class AppChip extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm, horizontal: AppSpacing.md),
           decoration: BoxDecoration(
-            color: selected ? AppColors.ember : AppColors.duskSurface,
+            color: selected ? AppColors.ember : AppColors.surface,
             borderRadius: BorderRadius.circular(AppRadius.button),
           ),
           child: Text(
             label,
-            style: AppFont.workSans(size: 14, color: selected ? AppColors.dusk : AppColors.bone),
+            style: AppFont.workSans(size: 14, color: selected ? AppColors.background : AppColors.ink),
           ),
         ),
       ),

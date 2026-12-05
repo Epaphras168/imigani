@@ -46,7 +46,7 @@ class _GenerateScreenState extends State<GenerateScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.dusk,
+      backgroundColor: AppColors.background,
       body: SafeArea(
         child: Column(
           children: [
@@ -89,12 +89,12 @@ class _GenerateScreenState extends State<GenerateScreen> {
                               padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
                               alignment: Alignment.center,
                               decoration: BoxDecoration(
-                                color: selected ? AppColors.ember : AppColors.duskSurface,
+                                color: selected ? AppColors.ember : AppColors.surface,
                                 borderRadius: BorderRadius.circular(AppRadius.button),
                               ),
                               child: Text(
                                 l.label,
-                                style: AppFont.workSans(size: 14, color: selected ? AppColors.dusk : AppColors.bone),
+                                style: AppFont.workSans(size: 14, color: selected ? AppColors.background : AppColors.ink),
                               ),
                             ),
                           ),
@@ -119,7 +119,7 @@ class _GenerateScreenState extends State<GenerateScreen> {
   Widget _label(String text) {
     return Padding(
       padding: const EdgeInsets.only(top: AppSpacing.md, bottom: AppSpacing.xs),
-      child: Text(text, style: AppFont.workSans(size: 13, color: AppColors.boneMuted)),
+      child: Text(text, style: AppFont.workSans(size: 13, color: AppColors.inkMuted)),
     );
   }
 }

@@ -70,7 +70,7 @@ class _ListenScreenState extends State<ListenScreen> {
     final activeBars = (progress * _barCount).round();
 
     return Scaffold(
-      backgroundColor: AppColors.dusk,
+      backgroundColor: AppColors.background,
       body: SafeArea(
         child: Column(
           children: [
@@ -80,7 +80,7 @@ class _ListenScreenState extends State<ListenScreen> {
                 children: [
                   AppIconButton(icon: Icons.arrow_back, onTap: () => Navigator.of(context).pop()),
                   const Spacer(),
-                  Text('Biravugwa', style: AppFont.workSans(size: 14, weight: FontWeight.w600, color: AppColors.bone)),
+                  Text('Biravugwa', style: AppFont.workSans(size: 14, weight: FontWeight.w600, color: AppColors.ink)),
                   const Spacer(),
                   const SizedBox(width: 44),
                 ],
@@ -96,7 +96,7 @@ class _ListenScreenState extends State<ListenScreen> {
                     const SizedBox(height: AppSpacing.lg),
                     Text(story.title, textAlign: TextAlign.center, maxLines: 2, style: AppFont.fraunces(size: 22, weight: FontWeight.w600)),
                     const SizedBox(height: AppSpacing.xs),
-                    Text(story.narrator, style: AppFont.workSans(size: 13, color: AppColors.boneMuted)),
+                    Text(story.narrator, style: AppFont.workSans(size: 13, color: AppColors.inkMuted)),
                     const SizedBox(height: AppSpacing.xl),
                     SizedBox(
                       height: 36,
@@ -110,7 +110,7 @@ class _ListenScreenState extends State<ListenScreen> {
                             height: height,
                             margin: const EdgeInsets.symmetric(horizontal: 1.5),
                             decoration: BoxDecoration(
-                              color: i < activeBars ? AppColors.onTint(story.color) : AppColors.duskSurface,
+                              color: i < activeBars ? AppColors.onTint(story.color) : AppColors.surface,
                               borderRadius: BorderRadius.circular(2),
                             ),
                           );
@@ -121,8 +121,8 @@ class _ListenScreenState extends State<ListenScreen> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text(_formatTime(_elapsed.floor()), style: AppFont.workSans(size: 12, color: AppColors.boneMuted)),
-                        Text(_formatTime(_totalSeconds), style: AppFont.workSans(size: 12, color: AppColors.boneMuted)),
+                        Text(_formatTime(_elapsed.floor()), style: AppFont.workSans(size: 12, color: AppColors.inkMuted)),
+                        Text(_formatTime(_totalSeconds), style: AppFont.workSans(size: 12, color: AppColors.inkMuted)),
                       ],
                     ),
                     const SizedBox(height: AppSpacing.xl),
@@ -138,7 +138,7 @@ class _ListenScreenState extends State<ListenScreen> {
                             height: 64,
                             decoration: BoxDecoration(color: AppColors.ember, borderRadius: BorderRadius.circular(AppRadius.card)),
                             alignment: Alignment.center,
-                            child: Icon(_isPlaying ? Icons.pause : Icons.play_arrow, size: 30, color: AppColors.dusk),
+                            child: Icon(_isPlaying ? Icons.pause : Icons.play_arrow, size: 30, color: AppColors.background),
                           ),
                         ),
                         const SizedBox(width: AppSpacing.md),
@@ -154,10 +154,10 @@ class _ListenScreenState extends State<ListenScreen> {
                             height: 36,
                             alignment: Alignment.center,
                             decoration: BoxDecoration(
-                              color: AppColors.duskSurface,
+                              color: AppColors.surface,
                               borderRadius: BorderRadius.circular(AppRadius.button),
                             ),
-                            child: Text(_speeds[_speedIndex], style: AppFont.workSans(size: 13, weight: FontWeight.w600, color: AppColors.bone)),
+                            child: Text(_speeds[_speedIndex], style: AppFont.workSans(size: 13, weight: FontWeight.w600, color: AppColors.ink)),
                           ),
                         ),
                       ],

@@ -18,15 +18,15 @@ class ApproveScreen extends StatelessWidget {
 
     if (draft == null) {
       return Scaffold(
-        backgroundColor: AppColors.dusk,
+        backgroundColor: AppColors.background,
         body: Center(
-          child: Text('Nta nkuru iri gusuzumwa.', style: AppFont.workSans(color: AppColors.boneMuted)),
+          child: Text('Nta nkuru iri gusuzumwa.', style: AppFont.workSans(color: AppColors.inkMuted)),
         ),
       );
     }
 
     return Scaffold(
-      backgroundColor: AppColors.dusk,
+      backgroundColor: AppColors.background,
       body: SafeArea(
         child: Column(
           children: [
@@ -48,7 +48,7 @@ class ApproveScreen extends StatelessWidget {
                   Container(
                     padding: const EdgeInsets.all(AppSpacing.md),
                     decoration: BoxDecoration(
-                      color: AppColors.duskSurface,
+                      color: AppColors.surface,
                       borderRadius: BorderRadius.circular(AppRadius.card),
                     ),
                     child: Row(
@@ -60,13 +60,13 @@ class ApproveScreen extends StatelessWidget {
                           margin: const EdgeInsets.only(top: 2),
                           decoration: const BoxDecoration(color: AppColors.moss, shape: BoxShape.circle),
                           alignment: Alignment.center,
-                          child: const Icon(Icons.check, size: 14, color: AppColors.bone),
+                          child: const Icon(Icons.check, size: 14, color: AppColors.ink),
                         ),
                         const SizedBox(width: AppSpacing.sm),
                         Expanded(
                           child: Text(
                             "Twasuzumye iyi nkuru: nta magambo akabije, ikwiye abana b'ibyiciro byose.",
-                            style: AppFont.workSans(size: 13, color: AppColors.bone).copyWith(height: 1.4),
+                            style: AppFont.workSans(size: 13, color: AppColors.ink).copyWith(height: 1.4),
                           ),
                         ),
                       ],
@@ -83,7 +83,7 @@ class ApproveScreen extends StatelessWidget {
                         const SizedBox(height: AppSpacing.sm),
                         Text(
                           '${draft.pages} urup.  ·  ${draft.category.label}  ·  ${draft.durationMin} min isomwa',
-                          style: AppFont.workSans(size: 12, color: AppColors.boneMuted),
+                          style: AppFont.workSans(size: 12, color: AppColors.inkMuted),
                         ),
                       ],
                     ),

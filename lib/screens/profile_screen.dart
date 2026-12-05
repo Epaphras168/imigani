@@ -39,7 +39,7 @@ class ProfileScreen extends StatelessWidget {
     ];
 
     return Scaffold(
-      backgroundColor: AppColors.dusk,
+      backgroundColor: AppColors.background,
       body: SafeArea(
         child: Column(
           children: [
@@ -53,7 +53,7 @@ class ProfileScreen extends StatelessWidget {
                     child: canPop
                         ? GestureDetector(
                             onTap: () => Navigator.of(context).pop(),
-                            child: const Icon(Icons.arrow_back, color: AppColors.bone),
+                            child: const Icon(Icons.arrow_back, color: AppColors.ink),
                           )
                         : null,
                   ),
@@ -82,14 +82,14 @@ class ProfileScreen extends StatelessWidget {
                           children: [
                             Text(name, style: AppFont.fraunces(size: 18, weight: FontWeight.w600)),
                             const SizedBox(height: 2),
-                            Text('Inkuru $storyCount wanditse', style: AppFont.workSans(size: 13, color: AppColors.boneMuted)),
+                            Text('Inkuru $storyCount wanditse', style: AppFont.workSans(size: 13, color: AppColors.inkMuted)),
                           ],
                         ),
                       ],
                     ),
                   ),
                   const SizedBox(height: AppSpacing.xl),
-                  Text('Konti', style: AppFont.workSans(size: 13, color: AppColors.boneMuted)),
+                  Text('Konti', style: AppFont.workSans(size: 13, color: AppColors.inkMuted)),
                   const SizedBox(height: AppSpacing.xs),
                   for (int i = 0; i < rows.length; i++) _infoRow(rows[i], isLast: i == rows.length - 1),
                   const SizedBox(height: AppSpacing.xl),
@@ -131,7 +131,7 @@ class ProfileScreen extends StatelessWidget {
       ),
       child: Row(
         children: [
-          Icon(row.icon, size: 18, color: AppColors.boneMuted),
+          Icon(row.icon, size: 18, color: AppColors.inkMuted),
           const SizedBox(width: AppSpacing.md),
           Text(row.label, style: AppFont.workSans(size: 15)),
           const SizedBox(width: AppSpacing.md),
@@ -140,7 +140,7 @@ class ProfileScreen extends StatelessWidget {
               row.value,
               textAlign: TextAlign.end,
               overflow: TextOverflow.ellipsis,
-              style: AppFont.workSans(size: 14, color: AppColors.boneMuted),
+              style: AppFont.workSans(size: 14, color: AppColors.inkMuted),
             ),
           ),
         ],

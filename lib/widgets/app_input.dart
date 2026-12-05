@@ -35,14 +35,14 @@ class _AppInputState extends State<AppInput> {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
         decoration: BoxDecoration(
-          color: AppColors.duskSurface,
+          color: AppColors.surface,
           borderRadius: BorderRadius.circular(AppRadius.input),
           border: Border.all(color: _focused ? AppColors.ember : Colors.transparent),
         ),
         child: Row(
           children: [
             if (widget.icon != null) ...[
-              Icon(widget.icon, size: 18, color: AppColors.boneMuted),
+              Icon(widget.icon, size: 18, color: AppColors.inkMuted),
               const SizedBox(width: AppSpacing.sm),
             ],
             Expanded(
@@ -54,7 +54,7 @@ class _AppInputState extends State<AppInput> {
                 style: AppFont.workSans(size: 15),
                 decoration: InputDecoration(
                   hintText: widget.placeholder,
-                  hintStyle: AppFont.workSans(size: 15, color: AppColors.boneMuted),
+                  hintStyle: AppFont.workSans(size: 15, color: AppColors.inkMuted),
                   border: InputBorder.none,
                   isDense: true,
                   contentPadding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
