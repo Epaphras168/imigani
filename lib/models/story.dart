@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../data/icon_names.dart';
 
 enum StoryCategory { isomo, igitangaza, urukundo, ubutwari }
 
@@ -60,6 +61,50 @@ class Story {
     required this.paragraphs,
     this.progress,
   });
+
+  /// The shape saved in Firestore: only plain values (strings, numbers,
+  /// lists). The color becomes an int and the icon becomes a name.
+  Map<String, dynamic> toMap() {
+    return {
+      'title': title,
+      'byline': byline,
+      'category': category.name,
+      'color': color.toARGB32(),
+      'icon': iconToName(icon),
+      'rating': rating,
+      'pages': pages,
+      'language': language,
+      'durationMin': durationMin,
+      'narrator': narrator,
+      'excerpt': excerpt,
+      'about': about,
+      'forWhom': forWhom,
+      'paragraphs': paragraphs,
+      'progress': progress,
+    };
+  }
+
+  /// The reverse of [toMap]. [id] is the Firestore document id.
+  factory Story.fromMap(String id, Map<String, dynamic> map) {
+    return Story(
+      id: id,
+      title: map['title'] as String,
+      byline: map['byline'] as String,
+      category: StoryCategory.values.byName(map['category'] as String),
+      color: Color(map['color'] as int),
+      icon: iconFromName(map['icon'] as String?),
+      rating: (map['rating'] as num).toDouble(),
+      pages: map['pages'] as int,
+      language: map['language'] as String,
+      durationMin: map['durationMin'] as int,
+      narrator: map['narrator'] as String,
+      excerpt: map['excerpt'] as String,
+      about: map['about'] as String,
+      forWhom: map['forWhom'] as String,
+      paragraphs: List<String>.from(map['paragraphs'] as List),
+      progress: (map['progress'] as num?)?.toDouble(),
+    );
+  }
 
   Story copyWith({double? progress}) {
     return Story(
