@@ -72,7 +72,7 @@ class ProfileScreen extends StatelessWidget {
                         Container(
                           width: 52,
                           height: 52,
-                          decoration: const BoxDecoration(color: AppColors.tintEmber, shape: BoxShape.circle),
+                          decoration: BoxDecoration(color: AppColors.tintEmber, shape: BoxShape.circle),
                           alignment: Alignment.center,
                           child: Text(_initials(name), style: AppFont.workSans(size: 16, weight: FontWeight.w700, color: AppColors.ember)),
                         ),
