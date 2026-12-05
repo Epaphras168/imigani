@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import '../theme.dart';
 
-/// A flat, bordered text field. Border turns ink-colored on focus, nothing
-/// fancier than that — no shadow, no fill animation.
+/// A flat filled text field. It has no outline until it is focused, then an
+/// ember outline appears. No shadow, no fill animation.
 class AppInput extends StatefulWidget {
   final String placeholder;
   final IconData? icon;
@@ -37,7 +37,7 @@ class _AppInputState extends State<AppInput> {
         decoration: BoxDecoration(
           color: AppColors.duskSurface,
           borderRadius: BorderRadius.circular(AppRadius.input),
-          border: Border.all(color: _focused ? AppColors.ember : AppColors.line),
+          border: Border.all(color: _focused ? AppColors.ember : Colors.transparent),
         ),
         child: Row(
           children: [

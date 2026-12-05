@@ -17,14 +17,25 @@ class AppColors {
   static const bone = Color(0xFFF3EEE0);
   static const boneMuted = Color(0xFFA6A08F);
   static const line = Color(0xFF2B2F3C);
+
+  /// Readable red for errors and "sign out". The older [clay] is too dark to
+  /// read as text on the navy background.
+  static const danger = Color(0xFFE5826A);
+
+  /// A story's colour as a calm tint: the colour at 18% over [dusk]. Used for
+  /// badges and cards so the three story colours don't shout.
+  static Color tint(Color c) => Color.alphaBlend(c.withValues(alpha: 0.18), dusk);
+
+  /// The same colour lightened toward [bone] so an icon on a [tint] stays readable.
+  static Color onTint(Color c) => Color.lerp(c, bone, 0.35)!;
 }
 
 class AppRadius {
   AppRadius._();
 
-  static const input = 8.0;
-  static const button = 10.0;
-  static const card = 14.0;
+  static const input = 6.0;
+  static const button = 8.0;
+  static const card = 10.0;
   static const pill = 999.0;
 }
 
