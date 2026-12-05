@@ -1,6 +1,6 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import '../data/mock_user.dart';
 import '../state/story_store.dart';
 import '../theme.dart';
 import '../widgets/app_card.dart';
@@ -21,6 +21,14 @@ const _settings = [
   _SettingRow(Icons.shield_outlined, 'Ubwigenge'),
 ];
 
+/// "Aline Uwase" -> "AU", "Aline" -> "A". Falls back to "?" for no name.
+String _initials(String name) {
+  final parts = name.trim().split(' ').where((p) => p.isNotEmpty).toList();
+  if (parts.isEmpty) return '?';
+  if (parts.length == 1) return parts[0][0].toUpperCase();
+  return (parts[0][0] + parts[1][0]).toUpperCase();
+}
+
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
 
@@ -28,6 +36,8 @@ class ProfileScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final storyCount = context.watch<StoryStore>().stories.length;
     final canPop = Navigator.of(context).canPop();
+    final user = FirebaseAuth.instance.currentUser;
+    final name = (user?.displayName ?? '').isEmpty ? 'Mama' : user!.displayName!;
 
     return Scaffold(
       backgroundColor: AppColors.dusk,
@@ -65,13 +75,13 @@ class ProfileScreen extends StatelessWidget {
                           height: 52,
                           decoration: const BoxDecoration(color: AppColors.bone, shape: BoxShape.circle),
                           alignment: Alignment.center,
-                          child: Text(MockUser.initials, style: AppFont.workSans(size: 16, weight: FontWeight.w700, color: AppColors.ember)),
+                          child: Text(_initials(name), style: AppFont.workSans(size: 16, weight: FontWeight.w700, color: AppColors.ember)),
                         ),
                         const SizedBox(width: AppSpacing.md),
                         Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(MockUser.name, style: AppFont.fraunces(size: 18, weight: FontWeight.w600)),
+                            Text(name, style: AppFont.fraunces(size: 18, weight: FontWeight.w600)),
                             const SizedBox(height: 2),
                             Text('Inkuru $storyCount wanditse', style: AppFont.workSans(size: 13, color: AppColors.boneMuted)),
                           ],
@@ -85,10 +95,14 @@ class ProfileScreen extends StatelessWidget {
                   for (int i = 0; i < _settings.length; i++) _settingRow(_settings[i], isLast: i == _settings.length - 1),
                   const SizedBox(height: AppSpacing.xl),
                   GestureDetector(
-                    onTap: () => Navigator.of(context).pushAndRemoveUntil(
-                      MaterialPageRoute(builder: (_) => const CoverScreen()),
-                      (route) => false,
-                    ),
+                    onTap: () async {
+                      await FirebaseAuth.instance.signOut();
+                      if (!context.mounted) return;
+                      Navigator.of(context).pushAndRemoveUntil(
+                        MaterialPageRoute(builder: (_) => const CoverScreen()),
+                        (route) => false,
+                      );
+                    },
                     child: Padding(
                       padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
                       child: Row(
