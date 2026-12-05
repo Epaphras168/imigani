@@ -6,13 +6,13 @@ import '../state/story_store.dart';
 import '../theme.dart';
 import '../widgets/icon_circle.dart';
 import '../widgets/progress_bar.dart';
-import 'profile_screen.dart';
 import 'story_detail_screen.dart';
 
 class HomeScreen extends StatelessWidget {
   final VoidCallback onCreateStory;
+  final VoidCallback onOpenProfile;
 
-  const HomeScreen({super.key, required this.onCreateStory});
+  const HomeScreen({super.key, required this.onCreateStory, required this.onOpenProfile});
 
   @override
   Widget build(BuildContext context) {
@@ -36,9 +36,7 @@ class HomeScreen extends StatelessWidget {
                     const Icon(Icons.menu, color: AppColors.bone),
                     Text('Imigani', style: AppFont.fraunces(size: 20, weight: FontWeight.w600)),
                     GestureDetector(
-                      onTap: () => Navigator.of(context).push(
-                        MaterialPageRoute(builder: (_) => const ProfileScreen()),
-                      ),
+                      onTap: onOpenProfile,
                       child: const IconCircle(
                         icon: Icons.person_outline,
                         size: 36,

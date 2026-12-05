@@ -20,7 +20,10 @@ class _MainTabsScreenState extends State<MainTabsScreen> {
   @override
   Widget build(BuildContext context) {
     final pages = [
-      HomeScreen(onCreateStory: () => setState(() => _index = 1)),
+      HomeScreen(
+        onCreateStory: () => setState(() => _index = 1),
+        onOpenProfile: () => setState(() => _index = 2),
+      ),
       const GenerateScreen(),
       const ProfileScreen(),
     ];
