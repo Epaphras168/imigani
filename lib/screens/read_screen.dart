@@ -6,7 +6,7 @@ import '../widgets/app_icon_button.dart';
 import 'listen_screen.dart';
 
 const _textSizes = [16.0, 18.0, 21.0];
-const _highlightColors = [AppColors.ember, AppColors.danger, AppColors.moss, AppColors.ink];
+const _highlightColors = [AppColors.ember, AppColors.danger, AppColors.moss, Color(0xFFE0A526)];
 
 class ReadScreen extends StatefulWidget {
   final Story story;
@@ -114,7 +114,7 @@ class _ReadScreenState extends State<ReadScreen> {
                         child: Text(
                           restOfParagraph,
                           style: AppFont.literata(size: fontSize, color: AppColors.ink, height: 1.75).copyWith(
-                            backgroundColor: _highlight?.withValues(alpha: 0.35),
+                            backgroundColor: _highlight?.withValues(alpha: 0.28),
                           ),
                         ),
                       ),
@@ -175,9 +175,10 @@ class _ReadScreenState extends State<ReadScreen> {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(AppRadius.button),
             color: filled ? AppColors.ember : AppColors.surface,
+            border: filled ? null : Border.all(color: AppColors.line),
           ),
           alignment: Alignment.center,
-          child: Icon(icon, size: 22, color: filled ? AppColors.background : AppColors.ink),
+          child: Icon(icon, size: 22, color: filled ? AppColors.onAccent : AppColors.ink),
         ),
       ),
     );

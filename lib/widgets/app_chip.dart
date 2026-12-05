@@ -15,16 +15,17 @@ class AppChip extends StatelessWidget {
       color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(AppRadius.button),
+        borderRadius: BorderRadius.circular(AppRadius.pill),
         child: Container(
           padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm, horizontal: AppSpacing.md),
           decoration: BoxDecoration(
             color: selected ? AppColors.ember : AppColors.surface,
-            borderRadius: BorderRadius.circular(AppRadius.button),
+            borderRadius: BorderRadius.circular(AppRadius.pill),
+            border: Border.all(color: selected ? AppColors.ember : AppColors.line),
           ),
           child: Text(
             label,
-            style: AppFont.workSans(size: 14, color: selected ? AppColors.background : AppColors.ink),
+            style: AppFont.workSans(size: 14, color: selected ? AppColors.onAccent : AppColors.ink),
           ),
         ),
       ),

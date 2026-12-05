@@ -37,7 +37,7 @@ class _AppInputState extends State<AppInput> {
         decoration: BoxDecoration(
           color: AppColors.surface,
           borderRadius: BorderRadius.circular(AppRadius.input),
-          border: Border.all(color: _focused ? AppColors.ember : Colors.transparent),
+          border: Border.all(color: _focused ? AppColors.ember : AppColors.line),
         ),
         child: Row(
           children: [

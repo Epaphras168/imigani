@@ -89,7 +89,7 @@ class _ArcMark extends StatelessWidget {
             borderRadius: BorderRadius.circular(AppRadius.button),
           ),
           alignment: Alignment.center,
-          child: const Icon(Icons.menu_book_outlined, size: 28, color: AppColors.background),
+          child: const Icon(Icons.menu_book_outlined, size: 28, color: AppColors.onAccent),
         ),
       ),
     );
