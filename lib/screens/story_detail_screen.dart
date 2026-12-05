@@ -83,7 +83,7 @@ class _StoryDetailScreenState extends State<StoryDetailScreen> {
                     children: [
                       _stat(Icons.star_border, story.rating.toStringAsFixed(1)),
                       _divider(),
-                      _stat(Icons.menu_book_outlined, '${story.pages}'),
+                      _stat(Icons.menu_book_outlined, '${story.paragraphs.length}'),
                       _divider(),
                       _stat(Icons.public, story.language),
                       _divider(),

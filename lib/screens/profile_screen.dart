@@ -34,7 +34,7 @@ class ProfileScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final storyCount = context.watch<StoryStore>().stories.length;
+    final storyCount = context.watch<StoryStore>().myStories.length;
     final canPop = Navigator.of(context).canPop();
     final user = FirebaseAuth.instance.currentUser;
     final name = (user?.displayName ?? '').isEmpty ? 'Mama' : user!.displayName!;

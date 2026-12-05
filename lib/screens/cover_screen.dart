@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../theme.dart';
 import '../widgets/app_button.dart';
 import 'login_screen.dart';
+import 'signup_screen.dart';
 
 class CoverScreen extends StatelessWidget {
   const CoverScreen({super.key});
@@ -43,7 +44,7 @@ class CoverScreen extends StatelessWidget {
                     AppButton(
                       title: 'Tangira',
                       onPressed: () => Navigator.of(context).push(
-                        MaterialPageRoute(builder: (_) => const LoginScreen()),
+                        MaterialPageRoute(builder: (_) => const SignupScreen()),
                       ),
                     ),
                     const SizedBox(height: AppSpacing.md),
