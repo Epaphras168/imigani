@@ -55,6 +55,9 @@ class StoryStore extends ChangeNotifier {
     }
   }
 
+  /// Only the stories this mother wrote (not the built-in library).
+  List<Story> get myStories => List.unmodifiable(_mine);
+
   List<Story> get stories => List.unmodifiable([..._mine, ...mockStories]);
 
   List<Story> get inProgress =>
