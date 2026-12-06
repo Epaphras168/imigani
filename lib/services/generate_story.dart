@@ -1,3 +1,5 @@
+import 'dart:convert';
+import 'package:firebase_ai/firebase_ai.dart';
 import 'package:flutter/material.dart';
 import '../models/story.dart';
 import '../theme.dart';
@@ -57,6 +59,18 @@ extension StoryLengthLabel on StoryLength {
     }
   }
 
+  /// How many paragraphs we ask the AI to write.
+  int get paragraphCount {
+    switch (this) {
+      case StoryLength.gufi:
+        return 4;
+      case StoryLength.hagati:
+        return 6;
+      case StoryLength.rurerure:
+        return 9;
+    }
+  }
+
   int get minutes {
     switch (this) {
       case StoryLength.gufi:
@@ -69,51 +83,73 @@ extension StoryLengthLabel on StoryLength {
   }
 }
 
-/// Stands in for a real story-generation API call. Swap the body of this
-/// function for an `http` request later — every screen that calls it only
-/// depends on this signature, not on how the story is actually produced.
+/// The instructions we give the AI. It is plain text, so you can read and
+/// change it. The more precise it is, the better the Kinyarwanda comes out.
+String _buildPrompt(String name, String thing, Mood mood, StoryLength length) {
+  return 'Andika inkuru y\'abana yo kuryama mu Kinyarwanda cyiza, cyoroshye, '
+      'cy\'ababyeyi bavuga buri munsi.\n'
+      '- Umwana witwa: $name\n'
+      '- Ikintu akunda cyane: $thing\n'
+      '- Umwuka w\'inkuru: ${mood.label}\n'
+      '- Paragarafu zigomba kuba: ${length.paragraphCount}\n'
+      '- Inkuru ibe ituje, ifite umusozo mwiza utuma umwana asinzira.\n'
+      '- Koresha amagambo yoroheje, ntukoreshe icyongereza.\n'
+      'Subiza gusa muri JSON: "title" (umutwe mugufi) na "paragraphs" '
+      '(urutonde rwa paragarafu).';
+}
+
+/// Asks Gemini (through Firebase, so no API key is stored in the app) to
+/// write the story. Throws an exception if the call fails; the screen that
+/// calls this shows the error message to the user.
 Future<Story> generateStory({
   required String childName,
   required String favoriteThing,
   required Mood mood,
   required StoryLength length,
 }) async {
-  await Future.delayed(const Duration(milliseconds: 900));
+  final name = childName.trim();
+  final thing = favoriteThing.trim();
 
-  final name = childName.trim().isEmpty ? 'Keza' : childName.trim();
-  final thing = favoriteThing.trim().isEmpty ? 'inyoni zo mu ishyamba' : favoriteThing.trim();
+  // The "schema" tells Gemini exactly what shape of answer we want back.
+  final model = FirebaseAI.googleAI().generativeModel(
+    model: 'gemini-2.5-flash',
+    generationConfig: GenerationConfig(
+      responseMimeType: 'application/json',
+      responseSchema: Schema.object(
+        properties: {
+          'title': Schema.string(),
+          'paragraphs': Schema.array(items: Schema.string()),
+        },
+      ),
+    ),
+  );
 
-  final paragraphs = <String>[
-    '$name yari akunda cyane $thing, kandi buri joro yasabaga mama we '
-        'kumubwira inkuru nshya. Uyu munsi, inkuru yari iy\'ubutwari '
-        'n\'ubushishozi.',
-    'Mu rugendo rwe, $name yahuye n\'ibibazo bike, ariko buri gihe yibukaga '
-        'amagambo ya mama we: "Jya ukurikira umutima wawe, kandi ube '
-        'umunyabwenge."',
-    if (length != StoryLength.gufi)
-      '$name yakomeje urugendo rwe, asanga inshuti nshya zimufasha. Bose '
-          'hamwe, barashoboye gukemura ikibazo bari bahuye na cyo, binyuze mu '
-          'bufatanye n\'urukundo.',
-    if (length == StoryLength.rurerure)
-      'Igihe yasubiraga murugo, $name yumvaga ashimye cyane, kandi yari azi '
-          'ko buri rugendo rushya rumuha ubumenyi bushya.',
-  ];
+  final response = await model
+      .generateContent([Content.text(_buildPrompt(name, thing, mood, length))])
+      .timeout(const Duration(seconds: 45));
+
+  // Turn the JSON text into a title and a list of paragraphs.
+  final data = jsonDecode(response.text ?? '') as Map<String, dynamic>;
+  final title = (data['title'] as String).trim();
+  final paragraphs = (data['paragraphs'] as List).map((p) => (p as String).trim()).toList();
+  if (title.isEmpty || paragraphs.isEmpty) {
+    throw const FormatException('Empty story');
+  }
 
   return Story(
     id: 'gen-${DateTime.now().millisecondsSinceEpoch}',
-    title: 'Urugendo rwa $name',
+    title: title,
     byline: 'yakozwe na mama',
     category: mood.category,
     color: AppColors.moss,
     icon: Icons.auto_awesome_outlined,
     rating: 5,
-    pages: length.pages,
+    pages: paragraphs.length,
     language: 'Ikinyarwanda',
     durationMin: length.minutes,
-    narrator: 'Ijwi rya nyogokuru',
-    excerpt: '$name yari akunda $thing cyane, kandi buri joro yabonaga igitangaza gishya...',
-    about:
-        "Iyi ni inkuru ya $name, ikubiyemo $thing n'ubutwari bwinshi, yanditswe ku bwenge bw'umwana.",
+    narrator: 'Ijwi rya telefone yawe',
+    excerpt: paragraphs.first,
+    about: "Iyi ni inkuru ya $name, ikubiyemo $thing, yanditswe na AI.",
     forWhom: 'Iyi nkuru ikwiye abana bato bashaka kwishima mbere yo gusinzira.',
     paragraphs: paragraphs,
   );

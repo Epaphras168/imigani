@@ -87,7 +87,7 @@ lib/
 
 ### Honest status
 
-- Story text is composed from a template using the child's name, favourite thing, mood and length. It is **not** yet written by an AI model; `generateStory()` in `lib/services/generate_story.dart` is the one function to replace.
+- Stories are written by Google's Gemini model, called through Firebase AI Logic, so no API key is stored in the app. It needs internet. Kinyarwanda from an AI model can contain grammar mistakes, which is why every story goes through the Approve screen before it is saved. The code is `generateStory()` in `lib/services/generate_story.dart`.
 - Listen uses the phone's built-in text-to-speech (`flutter_tts`). It asks for a Kinyarwanda voice; if the phone has none, the app says so and uses the default voice, which may pronounce Kinyarwanda poorly. Recorded narration is a possible next step.
 
 ## Run it yourself

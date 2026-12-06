@@ -21,26 +21,37 @@ class _GenerateScreenState extends State<GenerateScreen> {
   Mood _mood = Mood.ishyushye;
   StoryLength _length = StoryLength.gufi;
   bool _loading = false;
+  String? _error;
 
   bool get _canSubmit =>
       _childName.text.trim().isNotEmpty && _favoriteThing.text.trim().isNotEmpty && !_loading;
 
   Future<void> _submit() async {
     if (!_canSubmit) return;
-    setState(() => _loading = true);
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
 
-    final story = await generateStory(
-      childName: _childName.text.trim(),
-      favoriteThing: _favoriteThing.text.trim(),
-      mood: _mood,
-      length: _length,
-    );
-
-    if (!mounted) return;
-    context.read<StoryStore>().setDraft(story);
-    setState(() => _loading = false);
-
-    Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ApproveScreen()));
+    try {
+      final story = await generateStory(
+        childName: _childName.text.trim(),
+        favoriteThing: _favoriteThing.text.trim(),
+        mood: _mood,
+        length: _length,
+      );
+      if (!mounted) return;
+      context.read<StoryStore>().setDraft(story);
+      setState(() => _loading = false);
+      Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ApproveScreen()));
+    } catch (_) {
+      // Any failure (no internet, timeout, bad answer) ends up here.
+      if (!mounted) return;
+      setState(() {
+        _loading = false;
+        _error = 'Ntibyakunze kwandika inkuru. Reba interineti, hanyuma ongera ugerageze.';
+      });
+    }
   }
 
   @override
@@ -104,8 +115,13 @@ class _GenerateScreenState extends State<GenerateScreen> {
                     }).toList(),
                   ),
                   const SizedBox(height: AppSpacing.xl),
+                  if (_error != null)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: AppSpacing.md),
+                      child: Text(_error!, style: AppFont.workSans(size: 13, color: AppColors.danger)),
+                    ),
                   AppButton(
-                    title: _loading ? 'Biriho...' : 'Andika inkuru',
+                    title: _loading ? 'Inkuru iri kwandikwa...' : 'Andika inkuru',
                     onPressed: _canSubmit ? _submit : null,
                   ),
                 ],

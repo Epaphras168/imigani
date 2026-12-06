@@ -39,6 +39,7 @@ dependencies:
   firebase_auth: ^7.0.1
   cloud_firestore: ^7.1.0
   flutter_tts: ^4.2.5
+  firebase_ai: ^5.2.0
 
 dev_dependencies:
   flutter_test:
