@@ -125,5 +125,5 @@ The file is `build/app/outputs/flutter-apk/app-release.apk`.
 
 ## Author
 
-**YOUR FULL NAME**, Student ID: YOUR-STUDENT-ID
+**Epa Ishimwe**, Student ID: 26757
 Mobile Programming, AUCA Innovation Center, 2026
