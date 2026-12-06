@@ -20,7 +20,10 @@ class _MainTabsScreenState extends State<MainTabsScreen> {
   @override
   Widget build(BuildContext context) {
     final pages = [
-      HomeScreen(onCreateStory: () => setState(() => _index = 1)),
+      HomeScreen(
+        onCreateStory: () => setState(() => _index = 1),
+        onOpenProfile: () => setState(() => _index = 2),
+      ),
       const GenerateScreen(),
       const ProfileScreen(),
     ];
@@ -29,7 +32,7 @@ class _MainTabsScreenState extends State<MainTabsScreen> {
       body: IndexedStack(index: _index, children: pages),
       bottomNavigationBar: DecoratedBox(
         decoration: const BoxDecoration(
-          color: AppColors.duskSurface,
+          color: AppColors.surface,
           border: Border(top: BorderSide(color: AppColors.line, width: 1)),
         ),
         child: BottomNavigationBar(
@@ -38,8 +41,8 @@ class _MainTabsScreenState extends State<MainTabsScreen> {
           backgroundColor: Colors.transparent,
           elevation: 0,
           type: BottomNavigationBarType.fixed,
-          selectedItemColor: AppColors.bone,
-          unselectedItemColor: AppColors.boneMuted,
+          selectedItemColor: AppColors.ember,
+          unselectedItemColor: AppColors.inkMuted,
           selectedLabelStyle: AppFont.workSans(size: 11, weight: FontWeight.w600),
           unselectedLabelStyle: AppFont.workSans(size: 11),
           items: const [

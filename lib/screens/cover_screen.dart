@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../theme.dart';
 import '../widgets/app_button.dart';
 import 'login_screen.dart';
+import 'signup_screen.dart';
 
 class CoverScreen extends StatelessWidget {
   const CoverScreen({super.key});
@@ -9,7 +10,7 @@ class CoverScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.dusk,
+      backgroundColor: AppColors.background,
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
@@ -29,7 +30,7 @@ class CoverScreen extends StatelessWidget {
                         child: Text(
                           'Inkuru za mama, zivugwa buri joro — none zishya, zikoze ku bwenge',
                           textAlign: TextAlign.center,
-                          style: AppFont.literata(size: 16, style: FontStyle.italic, color: AppColors.boneMuted, height: 1.5),
+                          style: AppFont.literata(size: 16, style: FontStyle.italic, color: AppColors.inkMuted, height: 1.5),
                         ),
                       ),
                     ],
@@ -43,7 +44,7 @@ class CoverScreen extends StatelessWidget {
                     AppButton(
                       title: 'Tangira',
                       onPressed: () => Navigator.of(context).push(
-                        MaterialPageRoute(builder: (_) => const LoginScreen()),
+                        MaterialPageRoute(builder: (_) => const SignupScreen()),
                       ),
                     ),
                     const SizedBox(height: AppSpacing.md),
@@ -53,7 +54,7 @@ class CoverScreen extends StatelessWidget {
                       ),
                       child: Text(
                         'Mfite konti? Injira',
-                        style: AppFont.workSans(size: 14, color: AppColors.boneMuted).copyWith(
+                        style: AppFont.workSans(size: 14, color: AppColors.inkMuted).copyWith(
                           decoration: TextDecoration.underline,
                         ),
                       ),
@@ -88,7 +89,7 @@ class _ArcMark extends StatelessWidget {
             borderRadius: BorderRadius.circular(AppRadius.button),
           ),
           alignment: Alignment.center,
-          child: const Icon(Icons.menu_book_outlined, size: 28, color: AppColors.dusk),
+          child: const Icon(Icons.menu_book_outlined, size: 28, color: AppColors.onAccent),
         ),
       ),
     );
@@ -101,7 +102,7 @@ class _ArcMarkPainter extends CustomPainter {
     final center = Offset(size.width / 2, size.height / 2);
     final arcs = [
       (radius: size.width * 0.5, color: AppColors.line, sweep: 1.7),
-      (radius: size.width * 0.37, color: AppColors.duskSurface, sweep: 2.4),
+      (radius: size.width * 0.37, color: AppColors.surface, sweep: 2.4),
       (radius: size.width * 0.27, color: AppColors.ember.withValues(alpha: 0.35), sweep: 3.2),
     ];
 

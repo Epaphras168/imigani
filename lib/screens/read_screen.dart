@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../models/story.dart';
 import '../theme.dart';
+import '../widgets/app_icon_button.dart';
 import 'listen_screen.dart';
 
 const _textSizes = [16.0, 18.0, 21.0];
-const _highlightColors = [AppColors.ember, AppColors.clay, AppColors.moss, AppColors.bone];
+const _highlightColors = [AppColors.ember, AppColors.danger, AppColors.moss, Color(0xFFE0A526)];
 
 class ReadScreen extends StatefulWidget {
   final Story story;
@@ -18,6 +20,26 @@ class ReadScreen extends StatefulWidget {
 class _ReadScreenState extends State<ReadScreen> {
   int _page = 1;
   int _sizeIndex = 1;
+  Color? _highlight; // null = no highlight
+
+  /// Puts the current page's text on the clipboard and says whether it worked.
+  Future<void> _copyPage(String text) async {
+    String message;
+    try {
+      await Clipboard.setData(ClipboardData(text: text));
+      message = 'Byandukuwe.';
+    } catch (_) {
+      message = 'Ntibyakunze kwandukura.';
+    }
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message, style: AppFont.workSans(size: 14)),
+        backgroundColor: AppColors.surface,
+        duration: const Duration(seconds: 2),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -28,45 +50,53 @@ class _ReadScreenState extends State<ReadScreen> {
     final restOfParagraph = paragraph.substring(1);
 
     return Scaffold(
-      backgroundColor: AppColors.dusk,
+      backgroundColor: AppColors.background,
       body: SafeArea(
         child: Column(
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.sm, AppSpacing.lg, 0),
+              padding: const EdgeInsets.fromLTRB(AppSpacing.sm, AppSpacing.xs, AppSpacing.sm, 0),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  GestureDetector(
-                    onTap: () => Navigator.of(context).pop(),
-                    child: const Icon(Icons.arrow_back, color: AppColors.bone),
-                  ),
+                  AppIconButton(icon: Icons.arrow_back, onTap: () => Navigator.of(context).pop()),
                   Row(
                     children: [
+                      // Aa: cycles the text size small -> medium -> large.
                       GestureDetector(
+                        behavior: HitTestBehavior.opaque,
                         onTap: () => setState(() => _sizeIndex = (_sizeIndex + 1) % _textSizes.length),
-                        child: Text('Aa', style: AppFont.workSans(size: 15, weight: FontWeight.w600, color: AppColors.bone)),
+                        child: SizedBox(
+                          width: 44,
+                          height: 44,
+                          child: Center(
+                            child: Text('Aa', style: AppFont.workSans(size: 16, weight: FontWeight.w600, color: AppColors.ink)),
+                          ),
+                        ),
                       ),
-                      const SizedBox(width: AppSpacing.lg),
-                      GestureDetector(
+                      AppIconButton(
+                        icon: Icons.headphones,
+                        size: 22,
                         onTap: () => Navigator.of(context).push(
                           MaterialPageRoute(builder: (_) => ListenScreen(story: story)),
                         ),
-                        child: const Icon(Icons.headphones, size: 20, color: AppColors.bone),
                       ),
-                      const SizedBox(width: AppSpacing.lg),
-                      const Icon(Icons.more_vert, size: 20, color: AppColors.bone),
                     ],
                   ),
                 ],
               ),
             ),
             const SizedBox(height: AppSpacing.md),
-            Text(story.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppFont.workSans(size: 16, weight: FontWeight.w600, color: AppColors.bone)),
+            Text(story.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppFont.workSans(size: 16, weight: FontWeight.w600, color: AppColors.ink)),
             const SizedBox(height: 2),
-            Text('Urup. $_page kuri ${story.paragraphs.length}', style: AppFont.workSans(size: 12, color: AppColors.boneMuted)),
+            Text('Urup. $_page kuri ${story.paragraphs.length}', style: AppFont.workSans(size: 12, color: AppColors.inkMuted)),
             const SizedBox(height: AppSpacing.md),
-            _HighlightToolbar(),
+            _HighlightToolbar(
+              selected: _highlight,
+              // Tapping the chosen colour again turns the highlight off.
+              onPick: (c) => setState(() => _highlight = _highlight == c ? null : c),
+              onCopy: () => _copyPage(paragraph),
+            ),
             const SizedBox(height: AppSpacing.lg),
             Expanded(
               child: ListView(
@@ -77,13 +107,15 @@ class _ReadScreenState extends State<ReadScreen> {
                     children: [
                       Text(
                         dropCap,
-                        style: AppFont.workSans(size: fontSize * 3, weight: FontWeight.w700, color: AppColors.bone),
+                        style: AppFont.workSans(size: fontSize * 3, weight: FontWeight.w700, color: AppColors.ink),
                       ),
                       const SizedBox(width: AppSpacing.sm),
                       Expanded(
                         child: Text(
                           restOfParagraph,
-                          style: AppFont.literata(size: fontSize, color: AppColors.bone, height: 1.75),
+                          style: AppFont.literata(size: fontSize, color: AppColors.ink, height: 1.75).copyWith(
+                            backgroundColor: _highlight?.withValues(alpha: 0.28),
+                          ),
                         ),
                       ),
                     ],
@@ -99,6 +131,7 @@ class _ReadScreenState extends State<ReadScreen> {
                   _pagerButton(
                     icon: Icons.chevron_left,
                     filled: false,
+                    enabled: _page > 1,
                     onTap: () => setState(() => _page = (_page - 1).clamp(1, story.paragraphs.length)),
                   ),
                   Row(
@@ -110,7 +143,7 @@ class _ReadScreenState extends State<ReadScreen> {
                         margin: const EdgeInsets.symmetric(horizontal: 3),
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
-                          color: _page == i + 1 ? AppColors.bone : AppColors.boneMuted,
+                          color: _page == i + 1 ? AppColors.ink : AppColors.inkMuted,
                         ),
                       ),
                     ),
@@ -118,6 +151,7 @@ class _ReadScreenState extends State<ReadScreen> {
                   _pagerButton(
                     icon: Icons.chevron_right,
                     filled: true,
+                    enabled: _page < story.paragraphs.length,
                     onTap: () => setState(() => _page = (_page + 1).clamp(1, story.paragraphs.length)),
                   ),
                 ],
@@ -129,46 +163,67 @@ class _ReadScreenState extends State<ReadScreen> {
     );
   }
 
-  Widget _pagerButton({required IconData icon, required bool filled, required VoidCallback onTap}) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        width: 44,
-        height: 44,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          color: filled ? AppColors.bone : Colors.transparent,
-          border: Border.all(color: filled ? AppColors.bone : AppColors.boneMuted),
+  /// Previous / next page button. Dimmed when there is no page that way.
+  Widget _pagerButton({required IconData icon, required bool filled, required bool enabled, required VoidCallback onTap}) {
+    return Opacity(
+      opacity: enabled ? 1 : 0.35,
+      child: GestureDetector(
+        onTap: enabled ? onTap : null,
+        child: Container(
+          width: 48,
+          height: 48,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(AppRadius.button),
+            color: filled ? AppColors.ember : AppColors.surface,
+            border: filled ? null : Border.all(color: AppColors.line),
+          ),
+          alignment: Alignment.center,
+          child: Icon(icon, size: 22, color: filled ? AppColors.onAccent : AppColors.ink),
         ),
-        alignment: Alignment.center,
-        child: Icon(icon, size: 18, color: filled ? AppColors.dusk : AppColors.bone),
       ),
     );
   }
 }
 
-/// A static highlight/selection toolbar — not wired to real text selection
-/// yet, just shown above the body text as the design calls for.
+/// Pick a highlight colour for the page, or copy the page text.
 class _HighlightToolbar extends StatelessWidget {
+  final Color? selected;
+  final ValueChanged<Color> onPick;
+  final VoidCallback onCopy;
+
+  const _HighlightToolbar({required this.selected, required this.onPick, required this.onCopy});
+
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
-      decoration: BoxDecoration(color: AppColors.duskSurface, borderRadius: BorderRadius.circular(AppRadius.pill)),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+      decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(AppRadius.button)),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           for (final color in _highlightColors)
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 3),
-              child: Container(width: 14, height: 14, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
+            GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: () => onPick(color),
+              child: SizedBox(
+                width: 40,
+                height: 44,
+                child: Center(
+                  child: Container(
+                    width: 18,
+                    height: 18,
+                    decoration: BoxDecoration(
+                      color: color,
+                      shape: BoxShape.circle,
+                      // A ring around the colour that is currently on.
+                      border: Border.all(color: selected == color ? AppColors.ink : Colors.transparent, width: 2),
+                    ),
+                  ),
+                ),
+              ),
             ),
-          Container(width: 1, height: 16, color: AppColors.boneMuted, margin: const EdgeInsets.symmetric(horizontal: AppSpacing.xs)),
-          const Icon(Icons.translate, size: 15, color: AppColors.bone),
-          const SizedBox(width: AppSpacing.sm),
-          const Icon(Icons.copy_outlined, size: 15, color: AppColors.bone),
-          const SizedBox(width: AppSpacing.sm),
-          const Icon(Icons.ios_share, size: 15, color: AppColors.bone),
+          Container(width: 1, height: 18, color: AppColors.line, margin: const EdgeInsets.symmetric(horizontal: AppSpacing.xs)),
+          AppIconButton(icon: Icons.copy_outlined, size: 18, onTap: onCopy),
         ],
       ),
     );

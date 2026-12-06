@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import '../theme.dart';
 
-/// A selectable pill. Selected = solid dark fill; unselected = outline only.
+/// A selectable chip. Selected = ember fill; unselected = quiet surface fill.
 class AppChip extends StatelessWidget {
   final String label;
   final bool selected;
@@ -19,13 +19,13 @@ class AppChip extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm, horizontal: AppSpacing.md),
           decoration: BoxDecoration(
-            color: selected ? AppColors.ember : Colors.transparent,
+            color: selected ? AppColors.ember : AppColors.surface,
             borderRadius: BorderRadius.circular(AppRadius.pill),
             border: Border.all(color: selected ? AppColors.ember : AppColors.line),
           ),
           child: Text(
             label,
-            style: AppFont.workSans(size: 14, color: selected ? AppColors.dusk : AppColors.bone),
+            style: AppFont.workSans(size: 14, color: selected ? AppColors.onAccent : AppColors.ink),
           ),
         ),
       ),
